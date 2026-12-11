@@ -40,6 +40,8 @@ The welcome screen fills the document area while no editor is open. It shows one
   - Tests: DevTools — open FF2 from Recent Projects, open a resource: `WelcomeView` `IsVisible` is false; File → Close the editor: it is true again.
 - **UI-WELCOME-003** — The welcome screen shall not be a document: it shall have no tab, and it shall never be modified, saved, closed or floated.
   - Tests: DevTools — on launch `search` `DocumentTabStripItem` finds none while `WelcomeView` shows.
+- **UI-WELCOME-004** — While the welcome content is taller than the document area, the welcome screen shall scroll vertically, with its scrollbar at the document area's right edge and the content still centered.
+  - Tests: DevTools — shrink the window until the scrollbar shows; `WelcomeView` `Bounds` equals `PART_EmptyContentHost` `Bounds`.
 
 ### Banner
 
@@ -105,6 +107,7 @@ The welcome screen fills the document area while no editor is open. It shows one
 - **A missing or broken demo file degrades silently to a text title.** Reason: the art is not essential (ARCHITECTURE §6, "Startup degrades; it stops only for essentials"), and its loss does not affect any user data or workflow. It is logged, so a broken install still leaves a trace. Rejected: a startup alert (noise for a cosmetic file); making it essential (fails startup over a picture).
 - **Scale by whole factors only.** Reason: pixel art at fractional scales shimmers and blurs; whole-number nearest-neighbor scaling keeps every pixel square. The DIP factor is rounded down to whole physical pixels per source pixel using the window's render scaling, so at 125% display scaling 1x draws 1 physical pixel per source pixel rather than an uneven 1.25. The factor comes from the width the document area offers, because Dock centers empty content at its own size.
 - **Bind the shell's commands and recent list.** The view binds `MenuViewModel`'s File commands and `RecentProjectFiles`. Reason: the File menu and the welcome screen cannot drift, and there is no parallel command interface to fake. Recent entries show the file name, not the project root's name, so startup opens no project file. Rejected: copying the list into `WelcomeViewModel` with its own commands (two sources of truth).
+- **The welcome screen sizes itself to Dock's empty-content host.** Its width and height are bound to the host's, and it centers its own content. Reason: the host centers its content at template priority, so a style cannot stretch it, and a centered view would put the scrollbar beside the content instead of at the pane edge. Rejected: re-templating Dock's `DocumentControl`, and a `StyleTrigger`-priority selector trick.
 
 ## Non-goals
 
