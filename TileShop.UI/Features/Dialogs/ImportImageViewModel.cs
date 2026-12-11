@@ -26,7 +26,7 @@ public partial class ImportImageViewModel : RequestViewModel<ImportImageViewMode
     private readonly IAsyncFileRequestService _fileSelect;
     private readonly UserPreferencesStore _preferencesStore;
     private readonly IInteractionService _interactions;
-    private readonly IImageFileAdapter _fileAdapter = new ImageSharpFileAdapter();
+    private readonly IImageFileAdapter _fileAdapter = new PngFileAdapter();
     private DecodedImage? _source;
 
     public override DialogSize Size => DialogSize.Full;

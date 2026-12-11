@@ -4,13 +4,11 @@
   </PropertyGroup>
   
   <ItemGroup>
-    <PackageReference Include="Codeuctivity.ImageSharpCompare" />
     <PackageReference Include="CommunityToolkit.Diagnostics" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="morelinq" />
     
     <PackageReference Include="OneOf" />
-    <PackageReference Include="SixLabors.ImageSharp" />
     <PackageReference Include="Verify.Xunit" />
 
     <PackageReference Include="xunit" />

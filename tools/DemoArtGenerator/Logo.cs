@@ -3,8 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.PixelFormats;
+using StbImageWriteSharp;
 
 namespace DemoArtGenerator;
 
@@ -53,10 +52,7 @@ public static class Logo
     {
         var frames = _iconSizes.Select(size =>
         {
-            using var image = Render(size / 16);
-            using var stream = new MemoryStream();
-            image.SaveAsPng(stream);
-            return (Size: size, Png: stream.ToArray());
+            return (Size: size, Png: RenderPng(size / 16));
         }).ToList();
 
         using var writer = new BinaryWriter(File.Create(path));
@@ -109,14 +105,24 @@ public static class Logo
         File.WriteAllText(path, svg.ToString());
     }
 
-    public static Image<Rgba32> Render(int scale)
+    public static byte[] RenderPng(int scale)
     {
-        var image = new Image<Rgba32>(16 * scale, 16 * scale);
-        for (int y = 0; y < image.Height; y++)
-            for (int x = 0; x < image.Width; x++)
+        var size = 16 * scale;
+        var rgba = new byte[size * size * 4];
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
+            {
                 if (_pixels[y / scale][x / scale] is var c and not '.')
-                    image[x, y] = Rgba32.ParseHex(_colors[c]);
+                {
+                    Convert.FromHexString(_colors[c]).CopyTo(rgba, (y * size + x) * 4);
+                    rgba[(y * size + x) * 4 + 3] = 255;
+                }
+            }
+        }
 
-        return image;
+        using var stream = new MemoryStream();
+        new ImageWriter().WritePng(rgba, size, size, ColorComponents.RedGreenBlueAlpha, stream);
+        return stream.ToArray();
     }
 }

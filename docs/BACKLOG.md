@@ -104,7 +104,7 @@ Found by reading the code, not reproduced, unless a test is named.
 - **1.0** [UI-GRAPHICS-EDITOR] Mode-switch save prompt (Yes/No/Cancel) and the read-only/standalone gating properties, with a fake `IInteractionService`.
 - **1.0** [UI-EDIT-HISTORY] VM wiring: `IsModified` after undo/redo, CanUndo/CanRedo notifications, history cleared on save, discard and `ReloadFromSource`.
 - [UI-DRAWING] `CanRemapColors` (single palette, read-only, empty region); clip enforcement in Pencil and flood fill at VM level.
-- [UI-IMAGE-IO] `ImportImageViewModel` enablement and blocking reason (needs `ImageSharpFileAdapter` injected first).
+- [UI-IMAGE-IO] `ImportImageViewModel` enablement and blocking reason (needs `PngFileAdapter` injected first).
 - [UI-PALETTE-EDITOR] Invalid source rows block Save and mark the editor modified; an out-of-range file source is not applied; paste parsing (internal exact copy, OS hex tokens, error); read-only gating; `CommittedModel` set and cleared with history; a new edit clears redo and a throwing edit rolls back with no step; `ChangeColorModelViewModel` preview errors for table models.
 
 ## Dead code and cleanup

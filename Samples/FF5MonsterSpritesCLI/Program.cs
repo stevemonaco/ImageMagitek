@@ -72,7 +72,7 @@ public class Program
                 var image = new IndexedImage(sprite.Arranger);
                 image.Render();
                 var path = Path.Combine(args[1], $"Enemy{i:D3}.png");
-                image.ExportImage(path, new ImageSharpFileAdapter());
+                image.ExportImage(path, new PngFileAdapter());
                 sprite.DataFile.Dispose();
                 i++;
             }

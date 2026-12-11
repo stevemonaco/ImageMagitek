@@ -16,6 +16,11 @@ public static class TestPaths
     /// </summary>
     public static string DemoDirectory => Path.GetFullPath(Path.Combine(ThisDir(), "..", "..", "TileShop.UI", "_demo"));
 
+    /// <summary>
+    /// Willem van Schaik's PngSuite in the source tree; names starting with x are corrupt files.
+    /// </summary>
+    public static string PngSuiteDirectory => Path.GetFullPath(Path.Combine(ThisDir(), "..", "Fixtures", "PngSuite"));
+
     public static string CreateTempPath(string extension) =>
         Path.Combine(Path.GetTempPath(), $"imagemagitek-{Guid.NewGuid():N}{extension}");
 

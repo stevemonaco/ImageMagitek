@@ -11,11 +11,11 @@ namespace ImageMagitek;
 
 /// <summary>
 /// Reads and writes paletted (color type 3) PNGs with their exact palette indices.
-/// ImageSharp cannot preserve indices when the palette contains duplicate colors, nor expose them on load.
+/// General PNG libraries do not preserve indices when the palette contains duplicate colors, nor expose them on load.
 /// </summary>
 public static class IndexedPngFile
 {
-    private static readonly byte[] _signature = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
+    internal static ReadOnlySpan<byte> Signature => [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
     private static readonly uint[] _crcTable = CreateCrcTable();
 
     /// <summary>
@@ -33,7 +33,7 @@ public static class IndexedPngFile
             .ToArray();
 
         using var stream = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.Read);
-        stream.Write(_signature);
+        stream.Write(Signature);
 
         var header = new byte[13];
         BinaryPrimitives.WriteInt32BigEndian(header.AsSpan(0), width);
@@ -87,7 +87,7 @@ public static class IndexedPngFile
 
         Span<byte> signature = stackalloc byte[8];
         stream.ReadExactly(signature);
-        if (!signature.SequenceEqual(_signature))
+        if (!signature.SequenceEqual(Signature))
             return false;
 
         int width = 0, height = 0, bitDepth = 0;

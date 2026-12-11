@@ -137,7 +137,7 @@ public class ImageImporterTests
             current.Image[i] = (byte)(i % 3);
         current.SaveImage();
 
-        var adapter = new ImageSharpFileAdapter();
+        var adapter = new PngFileAdapter();
         var path = TestPaths.CreateTempPath(".png");
         try
         {
@@ -164,7 +164,7 @@ public class ImageImporterTests
         current.SaveImage();
         var subsection = new IndexedImage(arranger, 4, 2, 8, 4);
 
-        var adapter = new ImageSharpFileAdapter();
+        var adapter = new PngFileAdapter();
         var path = TestPaths.CreateTempPath(".png");
         try
         {
@@ -192,7 +192,7 @@ public class ImageImporterTests
         Array.Fill(current.Image, (byte)5);
         current.SaveImage();
 
-        var adapter = new ImageSharpFileAdapter();
+        var adapter = new PngFileAdapter();
         var path = TestPaths.CreateTempPath(".png");
         try
         {
@@ -221,7 +221,7 @@ public class ImageImporterTests
         var path = TestPaths.CreateTempPath(".png");
         try
         {
-            var ex = Assert.Throws<InvalidOperationException>(() => new IndexedImage(arranger).ExportImage(path, new ImageSharpFileAdapter()));
+            var ex = Assert.Throws<InvalidOperationException>(() => new IndexedImage(arranger).ExportImage(path, new PngFileAdapter()));
 
             Assert.Contains("element at (1, 0) uses color index 5", ex.Message);
             Assert.Contains("has only 3 colors", ex.Message);
@@ -247,7 +247,7 @@ public class ImageImporterTests
         var path = TestPaths.CreateTempPath(".png");
         try
         {
-            var ex = Assert.Throws<InvalidOperationException>(() => new IndexedImage(arranger).ExportImage(path, new ImageSharpFileAdapter()));
+            var ex = Assert.Throws<InvalidOperationException>(() => new IndexedImage(arranger).ExportImage(path, new PngFileAdapter()));
 
             Assert.Contains("element at (1, 0) uses color index 255", ex.Message);
             Assert.False(File.Exists(path));
@@ -269,7 +269,7 @@ public class ImageImporterTests
             current.Image[i] = (byte)(i % 3);
         current.SaveImage();
 
-        var adapter = new ImageSharpFileAdapter();
+        var adapter = new PngFileAdapter();
         var path = TestPaths.CreateTempPath(".png");
         try
         {
@@ -300,7 +300,7 @@ public class ImageImporterTests
             current.Image[i] = (byte)(i % 3);
         current.SaveImage();
 
-        var adapter = new ImageSharpFileAdapter();
+        var adapter = new PngFileAdapter();
         var path = TestPaths.CreateTempPath(".png");
         try
         {

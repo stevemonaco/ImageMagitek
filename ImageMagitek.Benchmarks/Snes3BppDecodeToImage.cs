@@ -93,7 +93,7 @@ public class Snes3BppDecodeToImage
             var outputFileName = Path.Combine(_outputDirectory, $"Native.{i}.bmp");
 
             var image = new IndexedImage(_arranger!);
-            image.ExportImage(outputFileName, new ImageSharpFileAdapter());
+            image.ExportImage(outputFileName, new PngFileAdapter());
         }
     }
 
@@ -105,7 +105,7 @@ public class Snes3BppDecodeToImage
             var outputFileName = Path.Combine(_outputDirectory, $"Generic.{i}.bmp");
 
             var image = new IndexedImage(_arranger!);
-            image.ExportImage(outputFileName, new ImageSharpFileAdapter());
+            image.ExportImage(outputFileName, new PngFileAdapter());
         }
     }
 }

@@ -269,12 +269,12 @@ public partial class ProjectTreeViewModel : ObservableRecipient
             if (arranger.ColorType == PixelColorType.Indexed)
             {
                 var image = new IndexedImage(arranger);
-                image.ExportImage(exportFileName.LocalPath, new ImageSharpFileAdapter());
+                image.ExportImage(exportFileName.LocalPath, new PngFileAdapter());
             }
             else if (arranger.ColorType == PixelColorType.Direct)
             {
                 var image = new DirectImage(arranger);
-                image.ExportImage(exportFileName.LocalPath, new ImageSharpFileAdapter());
+                image.ExportImage(exportFileName.LocalPath, new PngFileAdapter());
             }
         }
         catch (Exception ex)

@@ -1,10 +1,9 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using ImageMagitek.Colors;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Formats.Png;
-using SixLabors.ImageSharp.PixelFormats;
+using StbImageSharp;
 using Xunit;
 
 namespace ImageMagitek.UnitTests.ImageTests;
@@ -40,59 +39,46 @@ public sealed class IndexedPngFileTests : IDisposable
     }
 
     [Fact]
-    public void Write_ImageSharpLoadsExpectedColors()
+    public void Write_StbImageLoadsExpectedColors()
     {
         var indices = Enumerable.Range(0, 7 * 5).Select(i => (byte)(i % 4)).ToArray();
 
         IndexedPngFile.Write(_path, indices, 7, 5, _duplicatePalette);
 
-        using var image = SixLabors.ImageSharp.Image.Load<Rgba32>(_path);
-        Assert.Equal(7, image.Width);
-        Assert.Equal(5, image.Height);
-        for (int y = 0; y < 5; y++)
-        {
-            for (int x = 0; x < 7; x++)
-            {
-                var expected = _duplicatePalette[indices[y * 7 + x]];
-                var actual = image[x, y];
-                Assert.Equal((expected.R, expected.G, expected.B, expected.A), (actual.R, actual.G, actual.B, actual.A));
-            }
-        }
+        var image = ImageResult.FromMemory(File.ReadAllBytes(_path), ColorComponents.RedGreenBlueAlpha);
+        Assert.Equal((7, 5), (image.Width, image.Height));
+        Assert.Equal(indices.Select(i => _duplicatePalette[i].Color), MemoryMarshal.Cast<byte, ColorRgba32>(image.Data).ToArray().Select(x => x.Color));
     }
 
-    [Fact]
-    public void TryRead_FourBitImageSharpPng_ReadsIndices()
+    [Theory]
+    [MemberData(nameof(PngSuite.Paletted), MemberType = typeof(PngSuite))]
+    public void TryRead_PngSuitePaletted_MatchesStbColors(string name)
     {
-        var colors = Enumerable.Range(0, 16).Select(i => new Rgba32((byte)(i * 16), (byte)(255 - i * 16), (byte)(i * 7), 255)).ToArray();
-        using (var image = new Image<Rgba32>(13, 9))
-        {
-            for (int y = 0; y < 9; y++)
-                for (int x = 0; x < 13; x++)
-                    image[x, y] = colors[(x * 3 + y) % 16];
+        var path = PngSuite.PathOf(name);
+        var read = IndexedPngFile.TryRead(path, out var indices, out var palette);
 
-            image.SaveAsPng(_path, new PngEncoder { ColorType = PngColorType.Palette, BitDepth = PngBitDepth.Bit4 });
+        if (PngSuite.ReadHeader(name).Interlaced)
+        {
+            Assert.False(read);
+            return;
         }
 
-        Assert.True(IndexedPngFile.TryRead(_path, out var indices, out var palette));
-        Assert.Equal(13 * 9, indices.Length);
-
-        for (int y = 0; y < 9; y++)
-        {
-            for (int x = 0; x < 13; x++)
-            {
-                var expected = colors[(x * 3 + y) % 16];
-                var actual = palette[indices[y * 13 + x]];
-                Assert.Equal((expected.R, expected.G, expected.B), (actual.R, actual.G, actual.B));
-            }
-        }
+        Assert.True(read);
+        var expected = ImageResult.FromMemory(File.ReadAllBytes(path), ColorComponents.RedGreenBlueAlpha);
+        Assert.Equal(MemoryMarshal.Cast<byte, ColorRgba32>(expected.Data).ToArray().Select(x => x.Color), indices.Select(i => palette[i].Color));
     }
 
-    [Fact]
-    public void TryRead_RgbaPng_ReturnsFalse()
-    {
-        using (var image = new Image<Rgba32>(4, 4))
-            image.SaveAsPng(_path, new PngEncoder { ColorType = PngColorType.RgbWithAlpha });
+    [Theory]
+    [InlineData("basn0g08.png")]
+    [InlineData("basn2c08.png")]
+    [InlineData("basn4a08.png")]
+    [InlineData("basn6a08.png")]
+    [InlineData("basn6a16.png")]
+    public void TryRead_NotPaletted_ReturnsFalse(string name) =>
+        Assert.False(IndexedPngFile.TryRead(PngSuite.PathOf(name), out _, out _));
 
-        Assert.False(IndexedPngFile.TryRead(_path, out _, out _));
-    }
+    [Theory]
+    [MemberData(nameof(PngSuite.Corrupt), MemberType = typeof(PngSuite))]
+    public void TryRead_CorruptPngSuite_ReturnsFalse(string name) =>
+        Assert.False(IndexedPngFile.TryRead(PngSuite.PathOf(name), out _, out _));
 }

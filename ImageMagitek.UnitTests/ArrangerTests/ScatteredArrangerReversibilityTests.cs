@@ -5,7 +5,6 @@ using ImageMagitek.Colors;
 using ImageMagitek.Image.Import;
 using ImageMagitek.UnitTests.Fixtures;
 using ImageMagitek.UnitTests.TestFactories;
-using SixLabors.ImageSharp.PixelFormats;
 using Xunit;
 
 namespace ImageMagitek.UnitTests;
@@ -14,7 +13,7 @@ namespace ImageMagitek.UnitTests;
 public partial class ScatteredArrangerReversibilityTests
 {
     private readonly CodecFixture _fixture;
-    private readonly ImageSharpFileAdapter _adapter = new();
+    private readonly PngFileAdapter _adapter = new();
 
     public ScatteredArrangerReversibilityTests(CodecFixture fixture)
     {
@@ -54,9 +53,10 @@ public partial class ScatteredArrangerReversibilityTests
 
             IndexedImageAssert.AreEqual(indices, actual.Image, size.Width);
 
-            using var expectedImage = SixLabors.ImageSharp.Image.Load<Rgba32>(inputPath);
-            using var actualImage = SixLabors.ImageSharp.Image.Load<Rgba32>(outputPath);
-            ImageRgba32Assert.AreEqual(expectedImage, actualImage);
+            var expectedImage = _adapter.LoadImage(inputPath).AsSuccess.Result;
+            var actualImage = _adapter.LoadImage(outputPath).AsSuccess.Result;
+            Assert.Equal((expectedImage.Width, expectedImage.Height), (actualImage.Width, actualImage.Height));
+            Assert.Equal(expectedImage.Pixels.Select(x => x.Color), actualImage.Pixels.Select(x => x.Color));
         }
         finally
         {

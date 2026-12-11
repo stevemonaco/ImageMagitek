@@ -2,7 +2,6 @@
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-using SixLabors.ImageSharp.PixelFormats;
 
 namespace ImageMagitek.Colors;
 
@@ -66,8 +65,6 @@ public struct ColorRgba32 : IColor32
             _a = (byte)Math.Round(vec.W);
         }
     }
-
-    public Rgba32 ToRgba32() => new Rgba32(_color);
 
     public void Deconstruct(out byte r, out byte g, out byte b, out byte a)
     {

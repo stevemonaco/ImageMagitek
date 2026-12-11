@@ -1,17 +1,17 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
+using System.Runtime.InteropServices;
 using ImageMagitek.Codec;
 using ImageMagitek.Colors;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.PixelFormats;
+using StbImageSharp;
+using StbImageWriteSharp;
 using Point = System.Drawing.Point;
 using Rectangle = System.Drawing.Rectangle;
 
 namespace ImageMagitek;
 
-public sealed class ImageSharpFileAdapter : IImageFileAdapter
+public sealed class PngFileAdapter : IImageFileAdapter
 {
     public void SaveImage(byte[] image, Arranger arranger, string imagePath) =>
         SaveImage(image, arranger, new Rectangle(0, 0, arranger.ArrangerPixelSize.Width, arranger.ArrangerPixelSize.Height), imagePath);
@@ -28,10 +28,7 @@ public sealed class ImageSharpFileAdapter : IImageFileAdapter
             return;
         }
 
-        Configuration.Default.PreferContiguousImageBuffers = true;
-        using var outputImage = new Image<Rgba32>(width, height);
-        outputImage.DangerousTryGetSinglePixelMemory(out var memory);
-        var pixels = memory.Span;
+        var pixels = new ColorRgba32[width * height];
 
         foreach (var (y, start, end, palette) in EnumeratePaletteRuns(arranger, subsection))
         {
@@ -48,12 +45,11 @@ public sealed class ImageSharpFileAdapter : IImageFileAdapter
                 if (index == 0 && palette.ZeroIndexTransparent)
                     continue;
 
-                pixels[row + x] = palette[index].ToRgba32();
+                pixels[row + x] = palette[index];
             }
         }
 
-        using var outputStream = new FileStream(imagePath, FileMode.Create, FileAccess.Write, FileShare.Read);
-        outputImage.SaveAsPng(outputStream);
+        SaveImage(pixels, width, height, imagePath);
     }
 
     /// <summary>
@@ -116,55 +112,35 @@ public sealed class ImageSharpFileAdapter : IImageFileAdapter
             $"uses color index {index}, but its palette '{palette.Name}' has only {palette.Entries} colors");
     }
 
-    public void SaveImage(ColorRgba32[] image, int width, int height, string imagePath)
+    public unsafe void SaveImage(ColorRgba32[] image, int width, int height, string imagePath)
     {
-        Configuration.Default.PreferContiguousImageBuffers = true;
-        using var outputImage = new Image<Rgba32>(width, height);
-        var srcidx = 0;
-
-        for (int y = 0; y < height; y++)
-        {
-            outputImage.DangerousTryGetSinglePixelMemory(out var memory);
-            var span = memory.Slice(y * width, width).Span;
-
-            for (int x = 0; x < width; x++, srcidx++)
-            {
-                span[x] = image[srcidx].ToRgba32();
-            }
-        }
+        ArgumentOutOfRangeException.ThrowIfLessThan(width, 1);
+        ArgumentOutOfRangeException.ThrowIfLessThan(height, 1);
+        ArgumentOutOfRangeException.ThrowIfLessThan(image.Length, width * height);
 
         using var outputStream = new FileStream(imagePath, FileMode.Create, FileAccess.Write, FileShare.Read);
-        outputImage.SaveAsPng(outputStream);
+        fixed (ColorRgba32* pixels = image)
+            new ImageWriter().WritePng(pixels, width, height, StbImageWriteSharp.ColorComponents.RedGreenBlueAlpha, outputStream);
     }
 
     public MagitekResult<DecodedImage> LoadImage(string imagePath)
     {
-        Configuration.Default.PreferContiguousImageBuffers = true;
-
         try
         {
-            using var inputImage = SixLabors.ImageSharp.Image.Load<Rgba32>(imagePath);
-            var width = inputImage.Width;
-            var height = inputImage.Height;
-            var pixels = new ColorRgba32[width * height];
+            var file = File.ReadAllBytes(imagePath);
+            if (!file.AsSpan().StartsWith(IndexedPngFile.Signature))
+                return new MagitekResult<DecodedImage>.Failed($"Could not load image '{imagePath}': the file is not a PNG");
 
-            inputImage.DangerousTryGetSinglePixelMemory(out var memory);
-            var span = memory.Span;
+            var result = ImageResult.FromMemory(file, StbImageSharp.ColorComponents.RedGreenBlueAlpha);
+            var pixels = MemoryMarshal.Cast<byte, ColorRgba32>(result.Data).ToArray();
+            var decoded = new DecodedImage(pixels, result.Width, result.Height);
 
-            for (int i = 0; i < pixels.Length; i++)
-                pixels[i] = new ColorRgba32(span[i].PackedValue);
-
-            var decoded = new DecodedImage(pixels, width, height);
-
-            if (string.Equals(Path.GetExtension(imagePath), ".png", StringComparison.OrdinalIgnoreCase) &&
-                IndexedPngFile.TryRead(imagePath, out var indices, out var palette))
-            {
+            if (IndexedPngFile.TryRead(imagePath, out var indices, out var palette))
                 decoded = decoded with { Indices = indices, Palette = palette };
-            }
 
             return new MagitekResult<DecodedImage>.Success(decoded);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ImageFormatException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
             return new MagitekResult<DecodedImage>.Failed($"Could not load image '{imagePath}': {ex.Message}");
         }

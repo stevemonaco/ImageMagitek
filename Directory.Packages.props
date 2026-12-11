@@ -26,10 +26,10 @@
     <PackageVersion Include="Semi.Avalonia" Version="12.1.0.2" />
     <PackageVersion Include="Semi.Avalonia.ColorPicker" Version="12.1.0.2" />
     <PackageVersion Include="Semi.Avalonia.Dock" Version="12.0.0.2" />
-    <PackageVersion Include="SixLabors.ImageSharp" Version="3.1.12" />
+    <PackageVersion Include="StbImageSharp" Version="2.30.16" />
+    <PackageVersion Include="StbImageWriteSharp" Version="1.16.7" />
     <PackageVersion Include="BenchmarkDotNet" Version="0.15.8" />
     <PackageVersion Include="McMaster.NETCore.Plugins" Version="2.0.0" />
-    <PackageVersion Include="Codeuctivity.ImageSharpCompare" Version="4.1.390" />
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
     <PackageVersion Include="morelinq" Version="4.4.0" />
     <PackageVersion Include="Verify.Xunit" Version="31.12.5" />

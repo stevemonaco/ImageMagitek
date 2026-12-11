@@ -43,7 +43,7 @@ public static class Importer
             return ImportResult.MissingFile;
         }
 
-        var prepareResult = ImageImporter.Prepare(arranger, imageFileName, options, new ImageSharpFileAdapter());
+        var prepareResult = ImageImporter.Prepare(arranger, imageFileName, options, new PngFileAdapter());
 
         return prepareResult.Match(
             success =>

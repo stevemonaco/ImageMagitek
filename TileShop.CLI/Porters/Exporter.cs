@@ -47,11 +47,11 @@ public static class Exporter
 
             if (arranger.ColorType == PixelColorType.Indexed)
             {
-                new IndexedImage(arranger).ExportImage(exportFileName, new ImageSharpFileAdapter());
+                new IndexedImage(arranger).ExportImage(exportFileName, new PngFileAdapter());
             }
             else if (arranger.ColorType == PixelColorType.Direct)
             {
-                new DirectImage(arranger).ExportImage(exportFileName, new ImageSharpFileAdapter());
+                new DirectImage(arranger).ExportImage(exportFileName, new PngFileAdapter());
             }
             else
             {

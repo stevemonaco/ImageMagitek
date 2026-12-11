@@ -23,7 +23,7 @@ One spec per feature; format and usage in [../README.md](../README.md). Find a t
 |---|---|---|
 | [Arrangers and elements](arrangers.md) | LIB-ARRANGERS | `Arranger`, `SequentialArranger`, `ScatteredArranger`, `ArrangerElement`, `TileLayout`, `ElementCopier`, save-conflict analysis, `ElementStore` |
 | [Indexed and direct images](images.md) | LIB-IMAGES | `IndexedImage`, `DirectImage`, `ImageCopier`, `PixelRemapOperation` |
-| [Image export and import](image-io.md) | LIB-IMAGE-IO | `ImageSharpFileAdapter`, `IndexedPngFile`, `CombinedPalette`, `ImageImporter`, `ImportReport` |
+| [Image export and import](image-io.md) | LIB-IMAGE-IO | `PngFileAdapter`, `IndexedPngFile`, `CombinedPalette`, `ImageImporter`, `ImportReport` |
 
 ## Projects
 

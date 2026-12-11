@@ -3,11 +3,10 @@ using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using DemoArtGenerator;
+using ImageMagitek;
 using ImageMagitek.Codec;
 using ImageMagitek.Colors;
 using ImageMagitek.Services;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.PixelFormats;
 
 var paletteService = new PaletteService(new ColorFactory());
 var palette = paletteService.ReadJsonPalette(Path.Combine(AppContext.BaseDirectory, "_palettes", "Classic.json"))!;
@@ -35,8 +34,7 @@ foreach (var scene in DemoArt.Scenes)
 
 Logo.WriteIcon(Path.Combine(uiDirectory, "Assets", "tsicon.ico"));
 Logo.WriteSvg(Path.Combine(uiDirectory, "Assets", "tslogo.svg"));
-using (var titleBarIcon = Logo.Render(2))
-    titleBarIcon.SaveAsPng(Path.Combine(uiDirectory, "Assets", "tslogo.png"));
+File.WriteAllBytes(Path.Combine(uiDirectory, "Assets", "tslogo.png"), Logo.RenderPng(2));
 Console.WriteLine("Wrote Assets/tsicon.ico, tslogo.svg and tslogo.png");
 
 if (args is ["--preview", var previewPath, ..])
@@ -51,7 +49,9 @@ static void WritePreview(string path, System.Collections.Generic.IReadOnlyList<S
 {
     var scale = scenes.Count == 1 ? 4 : 2;
     const int gap = 8;
-    using var sheet = new Image<Rgba32>(Canvas.Width * scale + gap * 2, scenes.Count * (Canvas.Height * scale + gap) + gap, Rgba32.ParseHex("2b2d3a"));
+    var width = Canvas.Width * scale + gap * 2;
+    var height = scenes.Count * (Canvas.Height * scale + gap) + gap;
+    var sheet = Enumerable.Repeat(new ColorRgba32(0x2b, 0x2d, 0x3a, 255), width * height).ToArray();
 
     for (int i = 0; i < scenes.Count; i++)
     {
@@ -66,12 +66,12 @@ static void WritePreview(string path, System.Collections.Generic.IReadOnlyList<S
                 if (index == 0)
                     continue;
                 var (r, g, b) = scene.Colors[index];
-                sheet[gap + x, top + y] = new Rgba32((byte)(r * 255 / 31), (byte)(g * 255 / 31), (byte)(b * 255 / 31));
+                sheet[(top + y) * width + gap + x] = new ColorRgba32((byte)(r * 255 / 31), (byte)(g * 255 / 31), (byte)(b * 255 / 31), 255);
             }
         }
     }
 
-    sheet.SaveAsPng(path);
+    new PngFileAdapter().SaveImage(sheet, width, height, path);
 }
 
 static string ThisDir([CallerFilePath] string path = "") => Path.GetDirectoryName(path)!;

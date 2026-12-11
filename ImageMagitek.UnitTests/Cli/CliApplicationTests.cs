@@ -8,9 +8,6 @@ using ImageMagitek.Project;
 using ImageMagitek.Project.Serialization;
 using ImageMagitek.Services;
 using Microsoft.Extensions.Logging;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Formats.Png;
-using SixLabors.ImageSharp.PixelFormats;
 using TileShop.CLI;
 using Xunit;
 
@@ -22,8 +19,8 @@ public sealed class CliApplicationTests : IDisposable
     private const string SimpleKey = "Graphics/Sprites/Simple";
     private const string FontKey = "Graphics/Font";
 
-    private static readonly Rgba32 Black = new(0, 0, 0, 255);
-    private static readonly Rgba32 White = new(255, 255, 255, 255);
+    private static readonly ColorRgba32 Black = new(0, 0, 0, 255);
+    private static readonly ColorRgba32 White = new(255, 255, 255, 255);
 
     private readonly string _directory;
     private readonly string _projectFile;
@@ -95,19 +92,19 @@ public sealed class CliApplicationTests : IDisposable
         Assert.Equal(0, await RunAsync("export", _projectFile, _imageDirectory, SimpleKey));
     }
 
-    private void EditPixel(string key, Rgba32 color)
+    private void EditPixel(string key, ColorRgba32 color)
     {
-        using var image = SixLabors.ImageSharp.Image.Load<Rgba32>(ImagePath(key));
-        image[0, 0] = color;
-        image.SaveAsPng(ImagePath(key), new PngEncoder { ColorType = PngColorType.RgbWithAlpha });
+        var adapter = new PngFileAdapter();
+        var image = adapter.LoadImage(ImagePath(key)).AsSuccess.Result;
+        image.Pixels[0] = color;
+        adapter.SaveImage(image.Pixels, image.Width, image.Height, ImagePath(key));
     }
 
-    private async Task<Rgba32> ReexportPixelAsync(string key)
+    private async Task<ColorRgba32> ReexportPixelAsync(string key)
     {
         var directory = Path.Combine(_directory, "reexport");
         Assert.Equal(0, await RunAsync("export", _projectFile, directory, key, "--overwrite"));
-        using var image = SixLabors.ImageSharp.Image.Load<Rgba32>(ImagePath(key, directory));
-        return image[0, 0];
+        return new PngFileAdapter().LoadImage(ImagePath(key, directory)).AsSuccess.Result.Pixels[0];
     }
 
     private void UsePluginEnvironment()
@@ -452,7 +449,7 @@ public sealed class CliApplicationTests : IDisposable
     public async Task Import_UnmatchedColor_Exits6_DataUnchanged()
     {
         await ExportSimpleAsync();
-        EditPixel(SimpleKey, new Rgba32(0, 255, 0, 255));
+        EditPixel(SimpleKey, new ColorRgba32(0, 255, 0, 255));
 
         Assert.Equal(-6, await RunAsync("import", _projectFile, _imageDirectory, SimpleKey));
         Assert.DoesNotContain(File.ReadAllBytes(SimpleDataFile), x => x != 0);
@@ -509,7 +506,7 @@ public sealed class CliApplicationTests : IDisposable
     public async Task Import_MatchNearest_SubstitutesExits0()
     {
         await ExportSimpleAsync();
-        EditPixel(SimpleKey, new Rgba32(250, 250, 250, 255));
+        EditPixel(SimpleKey, new ColorRgba32(250, 250, 250, 255));
 
         Assert.Equal(0, await RunAsync("import", _projectFile, _imageDirectory, SimpleKey, "--match", "nearest"));
         Assert.Equal(White, await ReexportPixelAsync(SimpleKey));
@@ -519,7 +516,7 @@ public sealed class CliApplicationTests : IDisposable
     public async Task Import_MaxDistance_RejectsFarColorExits6()
     {
         await ExportSimpleAsync();
-        EditPixel(SimpleKey, new Rgba32(0, 255, 0, 255));
+        EditPixel(SimpleKey, new ColorRgba32(0, 255, 0, 255));
 
         Assert.Equal(-6, await RunAsync("import", _projectFile, _imageDirectory, SimpleKey, "--match", "Nearest", "--max-distance", "1"));
         Assert.DoesNotContain(File.ReadAllBytes(SimpleDataFile), x => x != 0);
@@ -530,7 +527,7 @@ public sealed class CliApplicationTests : IDisposable
     {
         File.WriteAllBytes(SimpleDataFile, Enumerable.Repeat((byte)0xFF, 0x600).ToArray());
         await ExportSimpleAsync();
-        EditPixel(SimpleKey, new Rgba32(255, 0, 255, 0));
+        EditPixel(SimpleKey, new ColorRgba32(255, 0, 255, 0));
 
         Assert.Equal(-6, await RunAsync("import", _projectFile, _imageDirectory, SimpleKey));
         Assert.Equal(0, await RunAsync("import", _projectFile, _imageDirectory, SimpleKey, "--transparent-index0"));

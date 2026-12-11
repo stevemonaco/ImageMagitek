@@ -22,7 +22,7 @@ Big thanks to the authors of these open source libraries for making this project
 
 [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet) for the MVVM framework
 
-[ImageSharp](https://github.com/SixLabors/ImageSharp) for loading/saving PNG images
+[StbImageSharp](https://github.com/StbSharp/StbImageSharp) and [StbImageWriteSharp](https://github.com/StbSharp/StbImageWriteSharp) for loading/saving PNG images
 
 [Autofac](https://github.com/autofac/Autofac) for Dependency Injection
 

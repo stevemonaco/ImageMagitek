@@ -4,7 +4,7 @@ title: Image export and import
 project: ImageMagitek
 sources:
   - ImageMagitek/Image/IImageFileAdapter.cs
-  - ImageMagitek/Image/ImageSharpFileAdapter.cs
+  - ImageMagitek/Image/PngFileAdapter.cs
   - ImageMagitek/Image/IndexedPngFile.cs
   - ImageMagitek/Image/CombinedPalette.cs
   - ImageMagitek/Image/DecodedImage.cs
@@ -14,7 +14,7 @@ sources:
   - ImageMagitek/Image/Import/ImportReport.cs
 types:
   - IImageFileAdapter
-  - ImageSharpFileAdapter
+  - PngFileAdapter
   - IndexedPngFile
   - CombinedPalette
   - DecodedImage
@@ -27,6 +27,7 @@ types:
   - UnmatchedColorEntry
 tests:
   - IndexedPngFileTests
+  - PngFileAdapterTests
   - ImageImporterTests
   - ScatteredArrangerReversibilityTests
   - ReadOnlyArrangerTests
@@ -66,31 +67,31 @@ Exports an arranger's image to PNG and stages image files for import back into a
 - **LIB-IMAGE-IO-008** — In RGBA export, each pixel shall take its palette's color; index 0 of a `ZeroIndexTransparent` palette and pixels of empty cells shall be transparent black.
   - Tests: `ImageImporterTests.Export_IndexedSubsectionOverRgbaFallback_WritesEachElementsColors`
 - **LIB-IMAGE-IO-009** — When a direct image is exported, the adapter shall write a 32-bit RGBA PNG of the image's own size.
-  - Tests: `ScatteredArrangerReversibilityTests.ImageToDataToImage_RoundTrips`
+  - Tests: `ScatteredArrangerReversibilityTests.ImageToDataToImage_RoundTrips`, `PngFileAdapterTests.SaveImageThenLoad_Rgba_RoundTripsEveryChannel`
 - **LIB-IMAGE-IO-010** — Export shall replace any existing file at the path.
   - Tests: untested
 
 ### Paletted PNG writer and reader
 
 - **LIB-IMAGE-IO-011** — The writer shall write a non-interlaced 8-bit color-type-3 PNG whose PLTE holds the given palette, padded with opaque black up to the highest index used (at most 256 entries), and a tRNS chunk only through the last translucent entry.
-  - Tests: `IndexedPngFileTests.Write_ImageSharpLoadsExpectedColors`
+  - Tests: `IndexedPngFileTests.Write_StbImageLoadsExpectedColors`
 - **LIB-IMAGE-IO-012** — If the width or height is below 1, or there are fewer indices than pixels, then the writer shall throw an out-of-range error.
   - Tests: untested
 - **LIB-IMAGE-IO-013** — The reader shall return the indices and palette of a non-interlaced color-type-3 PNG at bit depth 1, 2, 4 or 8, taking each entry's alpha from tRNS or 255.
-  - Tests: `IndexedPngFileTests.WriteThenRead_DuplicatePaletteColors_PreservesIndices`, `IndexedPngFileTests.TryRead_FourBitImageSharpPng_ReadsIndices`
+  - Tests: `IndexedPngFileTests.WriteThenRead_DuplicatePaletteColors_PreservesIndices`, `IndexedPngFileTests.TryRead_PngSuitePaletted_MatchesStbColors`
 - **LIB-IMAGE-IO-014** — If the file is not such a PNG, lacks PLTE, uses an index past the palette, has an unknown row filter, or cannot be read or decompressed, then the reader shall return false instead of throwing.
-  - Tests: `IndexedPngFileTests.TryRead_RgbaPng_ReturnsFalse`
+  - Tests: `IndexedPngFileTests.TryRead_NotPaletted_ReturnsFalse`, `IndexedPngFileTests.TryRead_CorruptPngSuite_ReturnsFalse`, `IndexedPngFileTests.TryRead_PngSuitePaletted_MatchesStbColors`
 - **LIB-IMAGE-IO-015** (inherited) — The reader shall not verify chunk CRCs and shall ignore chunks other than IHDR, PLTE, tRNS, IDAT and IEND.
   - Tests: untested
 
 ### Loading
 
-- **LIB-IMAGE-IO-016** — When an image file is loaded, the adapter shall return its pixels as row-major RGBA in any format the image library reads.
-  - Tests: `ScatteredArrangerReversibilityTests.ImageToDataToImage_RoundTrips`
-- **LIB-IMAGE-IO-017** — When the file has a `.png` extension (any case) and is paletted, the loaded image shall also carry its indices and palette.
-  - Tests: `ImageImporterTests.ExportThenImport_SinglePalette_RoundTripsIndicesThroughPng`
-- **LIB-IMAGE-IO-018** — If the file cannot be read, is not accessible, or is not a known image format, then loading shall fail with a message naming the path.
-  - Tests: untested
+- **LIB-IMAGE-IO-016** — When a PNG file is loaded, the adapter shall return its pixels as row-major 8-bit RGBA for every standard color type, bit depth and interlace method, reducing 16-bit samples to 8 bits.
+  - Tests: `PngFileAdapterTests.LoadImage_PngSuite_DecodesEveryValidFile`, `PngFileAdapterTests.LoadImage_Interlaced_MatchesNonInterlaced`, `ScatteredArrangerReversibilityTests.ImageToDataToImage_RoundTrips`
+- **LIB-IMAGE-IO-017** — When the loaded PNG is one the paletted reader accepts (LIB-IMAGE-IO-013), the loaded image shall also carry its indices and palette, whatever the file's extension.
+  - Tests: `ImageImporterTests.ExportThenImport_SinglePalette_RoundTripsIndicesThroughPng`, `PngFileAdapterTests.LoadImage_PalettedWithOtherExtension_CarriesIndices`
+- **LIB-IMAGE-IO-018** — If the file cannot be read, is not accessible, is not a PNG, or is a malformed PNG, then loading shall fail with a message naming the path.
+  - Tests: `PngFileAdapterTests.LoadImage_NotPng_FailsNamingPath`, `PngFileAdapterTests.LoadImage_CorruptPngSuite_FailsNamingPath`
 
 ### Import staging
 
@@ -173,7 +174,7 @@ Exports an arranger's image to PNG and stages image files for import back into a
 - Import does not skip elements past the end of their source: their pixels are reported Changed but the commit never writes them.
 - In RGBA fallback, a pixel of a `ZeroIndexTransparent` palette exports as transparent black, which the Exact strategy cannot match back to the opaque entry unless transparent mapping is on.
 - A source palette shorter than the combined palette still matches, as a prefix.
-- A loader exception other than I/O, access or format errors propagates to the caller.
+- Neither decoder verifies chunk CRCs, so a PNG damaged only in a CRC (PngSuite's `xcsn0g01`, `xhdn0g08`) loads.
 
 ## Threading and lifetime
 
@@ -182,7 +183,9 @@ Exports an arranger's image to PNG and stages image files for import back into a
 
 ## Decisions
 
-- **A built-in paletted PNG writer and reader.** ImageSharp cannot preserve indices when a palette has duplicate colors, nor expose indices on load, so the library writes and reads color-type-3 PNGs itself; tests cross-check against ImageSharp's encoder and decoder. Anything the reader does not handle falls back to ImageSharp RGBA.
+- **A built-in paletted PNG writer and reader.** General PNG libraries do not preserve indices when a palette has duplicate colors, nor expose indices on load, so the library writes and reads color-type-3 PNGs itself; tests cross-check them against StbImageSharp and PngSuite. Every PNG is also decoded to RGBA by StbImageSharp, which the paletted reader's indices accompany.
+- **StbImageSharp and StbImageWriteSharp for RGBA PNG.** Public-domain, fully managed and trim-safe ports of stb_image and stb_image_write decode every PNG to RGBA and write the RGBA exports. Rejected: ImageSharp 4 (Release builds require a Six Labors license key) and ImageSharp 3 (unpatched advisories, no further 3.x releases); a built-in full PNG decoder (more format code to own and fuzz); SkiaSharp (a native dependency in the core library and CLI, and no paletted output).
+- **PNG only.** Loading accepts PNG files only, by signature, matching the UI's import picker and the CLI's `.png` files; PngSuite's valid and corrupt images are the decoder's test oracle. Rejected: keeping BMP, GIF, JPEG and TGA through stb_image (formats no entry point offers, whose palettes would be lost anyway).
 - **Multi-palette arrangers export paletted.** Each referenced palette gets its own slot in a combined palette, so every color of every palette survives. Rejected: paletted export only for single-palette arrangers (the original plan).
 - **A subsection exports with the whole arranger's combined palette.** The PNG palette is the same whichever subsection is exported, so its indices mean what they mean in a whole-arranger export and import back into the arranger the same way. Rejected: combining only the palettes the subsection touches (it could fit 256 entries where the whole arranger does not, but the slot layout would change with the subsection).
 - **An index past its palette fails the export.** Such an index is real data in the source whose color the palette does not define, usually a wrong or too-short palette, so export refuses with a message the user can act on (LIB-IMAGE-IO-045). The editor draws such pixels transparent, but that is a display fallback, not a reason to write them to a file. Rejected: exporting them transparent (loses the index silently; re-import turns it into index 0 or an unmatched color, changing data nobody edited); padding each palette's slot to the codec's full range with a placeholder color (keeps indices but changes the combined palette layout for export and import alike, reaches the 256-entry limit sooner, and still invents a color).
@@ -197,7 +200,7 @@ Exports an arranger's image to PNG and stages image files for import back into a
 
 ## Non-goals
 
-- Export formats other than PNG (BMP, GIF, palette sidecars).
+- Export or import formats other than PNG (BMP, GIF, JPEG, palette sidecars).
 - Adding colors to a palette during import.
 
 ## Open items
