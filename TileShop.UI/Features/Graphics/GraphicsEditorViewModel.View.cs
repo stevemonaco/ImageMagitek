@@ -20,7 +20,9 @@ public partial class GraphicsEditorViewModel
 {
     [ObservableProperty] private List<string> _codecNames = [];
     [ObservableProperty] private string _selectedCodecName;
-    [ObservableProperty] private bool _canCodecResize;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanResizeElementWidth), nameof(CanResizeElementHeight))]
+    private bool _canCodecResize;
     
     private long _fileOffset;
     public long FileOffset
@@ -95,8 +97,17 @@ public partial class GraphicsEditorViewModel
 
     [ObservableProperty] private int _arrangerWidthIncrement = 1;
     [ObservableProperty] private int _arrangerHeightIncrement = 1;
-    [ObservableProperty] private int _elementWidthIncrement = 1;
-    [ObservableProperty] private int _elementHeightIncrement = 1;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanResizeElementWidth))]
+    private int _elementWidthIncrement = 1;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanResizeElementHeight))]
+    private int _elementHeightIncrement = 1;
+
+    /// <summary>Plugin codecs can fix one axis by declaring a 0 increment for it.</summary>
+    public bool CanResizeElementWidth => CanCodecResize && ElementWidthIncrement > 0;
+    public bool CanResizeElementHeight => CanCodecResize && ElementHeightIncrement > 0;
 
     private int _tiledElementWidth = 8;
     public int TiledElementWidth

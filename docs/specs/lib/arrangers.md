@@ -55,6 +55,7 @@ tests:
   - ImageImporterTests
   - ScatteredArrangerTests
   - ElementTransformTests
+  - ElementCopierTests
 depends:
   - LIB-DATASOURCE
   - LIB-CODECS
@@ -150,11 +151,11 @@ An arranger is a 2D grid of elements, each naming a data source, a bit address, 
 - **LIB-ARRANGERS-030** — When elements are copied, the copy shall capture the elements of an element rectangle, the source's color type, layout and element size, and the source arranger as its originating resource.
   - Tests: `GraphicsEditHistoryTests.ElementPaste_UndoRedo`
 - **LIB-ARRANGERS-031** — An element copy shall be convertible to a pixel copy of the same pixels, rendered through a temporary scattered arranger.
-  - Tests: untested
+  - Tests: `ElementCopierTests.ToPixelCopy_RendersSamePixels`
 - **LIB-ARRANGERS-032** — If an element paste would overrun the destination or the copy, or the element pixel size or color type differ, or a non-Tiled destination receives more than one element, then the paste shall fail without change.
-  - Tests: untested
+  - Tests: `ElementCopierTests.CopyElements_Overrun_FailsWithoutChange`, `ElementCopierTests.CopyElements_ElementPixelSizeMismatch_FailsWithoutChange`, `ElementCopierTests.CopyElements_ColorTypeMismatch_FailsWithoutChange`, `ElementCopierTests.CopyElements_SingleLayoutDest_TakesOnlyOneElement`
 - **LIB-ARRANGERS-033** — When an element paste succeeds, it shall place each non-empty copied element at its offset in the destination; empty copied cells leave the destination cell unchanged.
-  - Tests: `GraphicsEditHistoryTests.ElementPaste_UndoRedo`
+  - Tests: `GraphicsEditHistoryTests.ElementPaste_UndoRedo`, `ElementCopierTests.CopyElements_SourceAndDestOffsets_PlacesEachElementAtItsOffset`, `ElementCopierTests.CopyElements_EmptyCopiedCell_LeavesDestCellUnchanged`
 - **LIB-ARRANGERS-050** — When a scattered arranger's elements are replaced from another scattered arranger, it shall take that arranger's size and every cell, empty cells included; if the element pixel size, color type or layout differ, then the call shall fail with an argument error.
   - Tests: `ScatteredArrangerTests.ReplaceElements_Larger_TakesSizeAndCells`, `ScatteredArrangerTests.ReplaceElements_Smaller_DropsOuterCells`, `ScatteredArrangerTests.ReplaceElements_EmptyCells_AreReset`, `ScatteredArrangerTests.ReplaceElements_DifferentElementSize_Throws`
 
@@ -216,6 +217,7 @@ An arranger is a 2D grid of elements, each naming a data source, a bit address, 
 - A sequential grid that is not a multiple of the tile layout leaves the remainder cells empty, while the arranger's bit size still counts them.
 - A sequential arranger captures the file size at construction and does not follow later length changes.
 - Element copies taken from a sequential arranger share its active codec, so every copied element holds the same codec instance until a palette is assigned to it.
+- A Single-layout scattered arranger is always 1×1, so the paste's overrun check refuses a multi-element paste into it before the non-Tiled check is reached.
 
 ## Threading and lifetime
 
@@ -245,5 +247,4 @@ An arranger is a 2D grid of elements, each naming a data source, a bit address, 
 
 - Single-layout movement steps (LIB-ARRANGERS-047) and element step (LIB-ARRANGERS-048) look arbitrary and are untested.
 - Elements past the end of their source are reported Modified by the conflict analysis but are never written by save.
-- `ElementCopierTests` contains only commented-out code; element paste validation has no direct test.
 - `ArrangerBuilder` sequential path ignores `WithElementLayout` and `WithPixelColorType`; both come from the codec.

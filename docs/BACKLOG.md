@@ -4,7 +4,7 @@ The single list of work not done in ImageMagitek and TileShop: known bugs, gaps,
 Small items are taken straight from here and fixed with their spec updated; larger ones become a change proposal in `docs/changes/` first (see [docs/changes/README.md](changes/README.md)).
 When an item is closed, its line is deleted.
 
-**1.0** marks items that block the 1.0 release ([ARCHITECTURE.md](ARCHITECTURE.md) §1): they lose work, corrupt data, freeze the project format, or leave a visible control that does nothing. Out of scope for 1.0: direct-color XML codecs, compression ([proposal](changes/compression-support.md)), container scanners ([proposal](changes/container-scanners.md)), new platforms and color models, new drawing or selection tools, layers, tilemaps and scripting. Candidates for 1.1, roughly in order: sequential arrangers as project resources, export from sequential views and selections, CLI `--json` output and key globs, OS clipboard, tool hotkeys; then compression and direct-color XML codecs.
+**1.0** marks items that block the 1.0 release ([ARCHITECTURE.md](ARCHITECTURE.md) §1): they lose work, corrupt data, freeze the project format, or leave a visible control that does nothing. Out of scope for 1.0: direct-color XML codecs, compression ([proposal](changes/compression-support.md)), container scanners ([proposal](changes/container-scanners.md)), new platforms and color models, new drawing or selection tools, layers, tilemaps, scripting, and opening files from the command line or by drag and drop. Candidates for 1.1, roughly in order: sequential arrangers as project resources, export from sequential views and selections, CLI `--json` output and key globs, OS clipboard, tool hotkeys; then compression and direct-color XML codecs.
 
 Every **1.0** item belongs to a change proposal, linked at the end of its line: [docs-1-0](changes/docs-1-0.md) and [release-1-0](changes/release-1-0.md). A **1.0** line with no link has no proposal yet.
 
@@ -35,14 +35,8 @@ Found by reading the code, not reproduced, unless a test is named.
 
 - [LIB-PROJECT-SERVICE] Whether `ApplyResourceDeletionAsync` should report a kept non-empty folder as a failure although its nodes were removed; done when decided.
 - [UI-PROJECT-TREE] A data file's missing state is read only on project open, so it does not update if the file disappears or reappears mid-session; done when refreshed, or the decision to leave it is recorded.
-- **1.0** [UI-PALETTE-EDITOR] "Duplicate to project" for global palettes (PLAN Milestone 4, marked done) does not exist; the closest is the Add Palette dialog's template option, and no UI path opens a global palette in the editor, so read-only mode looks unreachable; done when either a Duplicate command and a way to open global palettes exist, or UI-PALETTE-EDITOR-090/091 are struck.
 
 ## Feature gaps
-
-### For 1.0
-
-- [UI-SHELL, LIB-PROJECT-SERVICE] Command-line and OS integration (optional for 1.0): `args` are passed to Avalonia but never read, and there is no window drop handler; done when a non-`.xml` path on the command line, or a file dropped on the window, opens as a standalone file (drop is a manual check).
-- [UI-SHELL] Status-bar Indefinite and Reset messages are handled but never sent; done when a sender exists or the values are removed.
 
 ### P1
 
@@ -54,6 +48,7 @@ Found by reading the code, not reproduced, unless a test is named.
 
 ### P2
 
+- [UI-SHELL, LIB-PROJECT-SERVICE] Command-line and OS integration (deferred past 1.0): `args` are passed to Avalonia but never read, and there is no window drop handler; done when a non-`.xml` path on the command line, or a file dropped on the window, opens as a standalone file (drop is a manual check).
 - [LIB-CODECS] Platforms: Game Boy/GBC 2bpp (explicit entry), Master System 4bpp, PC Engine/TG16, N64 CI4/CI8/IA/I, NDS, Saturn, Neo Geo sprites, Atari/Lynx, WonderSwan; GBA/NDS BGR555 direct bitmap codecs.
 - [LIB-SCANNING] Container scanners: find self-describing graphics (PSX TIM first) in a data file and add them as arrangers and palettes, and browse archive entries through container-reader plugins: [change proposal](changes/container-scanners.md).
 - [LIB-TABLES] Table-driven resources: generate arrangers and palettes from a game's record tables through a declarative definition, regenerate them after the table changes, and relocate data by rewriting its pointer: [change proposal](changes/table-resources.md).
@@ -95,8 +90,6 @@ Found by reading the code, not reproduced, unless a test is named.
 - [LIB-COLORS] RGB15, BGR6, NES and RGBA32 conversion; BGR9 to-foreign rounding; hex format and parse for every model; factory `NotSupported`/`ArgumentException` paths; distance ties pick the lowest index; `GetIndexByNativeColor` throwing.
 - [LIB-PALETTES] 3-byte and big-endian file colors; `ZeroIndexTransparent` raises `Changed` only on a real change; global `SavePalette` returns false; JSON `zeroIndexTransparent` default (true) and `JsonException` cases; `PaletteStore` default and NES loading.
 - [LIB-ARRANGERS] `SequentialArranger.Move` per move type including clamping; `ChangeElementLayout` rounding and pattern order (2x2 H vs 2x2 V addresses); `CloneArranger` (full, sub-rectangle, Single-layout restriction); `UnlinkResource`.
-- **1.0** [LIB-ARRANGERS] `ElementCopier` (`ElementCopierTests` is entirely commented out), including paste cropping and the cross-project refusal.
-- **1.0** [LIB-IMAGES] `ImageCopier` (`ImageCopierTests` has one empty method without `[Fact]`): each `CopyPixels` overload, the blank-element failure, operation order; `SaveImage` raising `NotifyDataWritten` once per distinct source; `CanSetPixel`/`SetPixel(color)`/`GetPixelColor`; FloodFill not crossing palettes.
 - [LIB-IMAGE-IO] RGBA fallback export (over 256 combined entries, index past its slot, empty-cell transparency), empty cells exporting as index 0, `LoadImage` and `Prepare(path)` failure results.
 - [UI-SHELL] `HotkeyService` scope, suspension, text-box plain-key deferral and first-match-wins; `StatusViewModel` Short/Indefinite/Reset; recent list rules (top insert, max 8, standalone skipped, missing filtered at start); `UserPreferencesStore` load fallback and atomic save. Several need logic extracted from the ViewModel first.
 - [UI-EDITORS] `OpenEditor` dispatch, the codec-by-extension fallback chain, the missing-source gate, `ResourceChanged` coalescing, `ConfirmRemovalAsync` prompt selection (needs a slimmer constructor or an extracted helper).
@@ -116,12 +109,9 @@ Found by reading the code, not reproduced, unless a test is named.
 
 ## Release engineering and documentation
 
-- **1.0** [CLI-PUBLISH] Whether release zips use ReadyToRun: measure zip size and cold/warm startup (TileShop to the main window, `TileShopCLI --version`) on win-x64 with and without `-ReadyToRun`, record it in CLI-PUBLISH's ReadyToRun decision, and settle whether the release workflow passes it.
 - **1.0** [CLI-PUBLISH] Manual checks of CLI-PUBLISH-003/004/006/015/016 are pending: two consecutive `publish.ps1` runs, a run with a failing test (non-zero exit, no zip), a `-ReadyToRun` run, a pushed branch going green and red in CI, and a release-workflow dry run producing a draft with six zips.
-- **1.0** README: still says .NET 6 and lists Autofac and Jot; done when the stack and dependencies are current and CLI usage (verbs, options, exit codes) is documented in `docs/cli.md`. ([proposal](changes/docs-1-0.md))
 - **1.0** Release notes for 1.0 calling out the codec behavior changes existing projects will notice (recorded in LIB-CODECS Decisions, "Codec rework behavior changes"). ([proposal](changes/docs-1-0.md))
 - Codec XML authoring guide and plugin authoring guide (after 1.0, per [docs-1-0](changes/docs-1-0.md)); decide whether to ship the plugin contract tests as a package for plugin authors or document copying them from the test project.
-- **1.0** [LIB-PLUGINS] A plugin with one resizable dimension (one increment 0) reports `CanResize` and a 0 step for the fixed axis, which the UI resize steps and `IndexedCodecContract.ResizeIncrements_AreHonored` do not expect; done when the UI handles a per-axis fixed size or registration refuses it. Settle before the contracts package baseline freezes at 1.0.0.
 - [LIB-PLUGINS] After 1.0 ships, set `PackageValidationBaselineVersion` to 1.0.0 on `ImageMagitek.Plugins.Contracts` so CI rejects breaking contract changes in 1.x.
 - [ARCHITECTURE] The spec format (front matter, ids, cited tests and paths exist, type ownership) is not enforced; done when a test in `ImageMagitek.UnitTests` checks it, as Monaco.Presto's `SpecTests` does.
 
@@ -143,7 +133,6 @@ DevTools cannot drive pointer gestures, drag and drop, or popups, so these need 
 - [UI-DRAWING] Pencil with duplicate palette colors: pick the higher duplicate index, draw, save, reopen, and check with Color Picker that the stored index is the chosen one.
 - [UI-ARRANGING] Drops follow Ctrl+V: drag pixels from a sequential editor in View mode onto a scattered editor in Arrange mode and check it switches to Draw before floating; with the target modified, check the Save Changes prompt and that Cancel discards the drop; Shift-drop applies in Draw mode; drag elements onto a sequential editor and check it ends in Draw mode with a pixel paste; drag a selection within a sequential editor in View mode and check that Enter does not write pixels in View mode.
 - [UI-SHELL] Unhandled exceptions (UI-SHELL-140): temporarily throw from a menu command in a Debug build, modify an editor, invoke the command, and check the "Unexpected Error" alert, the log entry, and that after OK the app keeps working and the edit is still unsaved and savable.
-- **1.0** [UI-SHELL] The debug load button exists only in Debug builds. ([proposal](changes/release-1-0.md))
 - [UI-SHELL] Exit: modify an editor, then close with the title-bar X, Alt+F4 and File → Exit; choose Cancel (app, edits and projects remain), then Yes (saves and exits). Float a tab and exit (the app shuts down with the floating window open).
 - [UI-EDITORS] Float a tab, then File → Close <name>, and separately delete its resource in the tree: the floating tab closes each time. After closing tabs with their X, the shown tab and the File menu's Close <name> agree.
 - [UI-IMAGE-IO] Export with a missing ROM (alert before the file picker), over a read-only PNG ("Export Error"), and with a modified editor (Yes saves then exports, No exports the saved state and keeps the edits, Cancel stops). Import into a read-only ROM: "Import Error" stacks above the dialog, and the dialog stays open and usable after OK.

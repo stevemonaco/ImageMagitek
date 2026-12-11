@@ -31,9 +31,7 @@ public partial class StatusViewModel : ObservableRecipient
     public void Receive(NotifyStatusMessage message)
     {
         _clearTimer.Stop();
-        StatusMessage = message.DisplayDuration == NotifyStatusDuration.Reset ? "" : message.NotifyMessage;
-
-        if (message.DisplayDuration == NotifyStatusDuration.Short)
-            _clearTimer.Start();
+        StatusMessage = message.NotifyMessage;
+        _clearTimer.Start();
     }
 }

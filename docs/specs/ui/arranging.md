@@ -44,6 +44,7 @@ types:
   - AssociatePaletteModel
 tests:
   - AssociatePaletteViewModelTests
+  - GraphicsEditorElementPasteTests
   - GraphicsEditHistoryTests
   - IndexedImageTests
   - ResizeTiledScatteredArrangerViewModelTests
@@ -100,11 +101,11 @@ Element-level work in the graphics editor (UI-GRAPHICS-EDITOR): selecting, copyi
 - **UI-ARRANGING-014** — While a floating paste exists, Enter or a left click outside it shall apply it, and Escape shall cancel it.
   - Tests: untested
 - **UI-ARRANGING-015** — When an element paste is applied, the editor shall copy the elements to the cells under the paste, cropping whatever falls outside the arranger, record history, mark the editor modified and show "Paste successfully applied".
-  - Tests: `GraphicsEditHistoryTests.ElementPaste_UndoRedo`
+  - Tests: `GraphicsEditHistoryTests.ElementPaste_UndoRedo`, `GraphicsEditorElementPasteTests.ApplyPaste_AboveAndLeftOfArranger_CropsCopy`, `GraphicsEditorElementPasteTests.ApplyPaste_PastRightAndBottomOfArranger_CropsCopy`
 - **UI-ARRANGING-045** — When a resource is removed from the project tree while the clipboard holds copied elements that read a removed data file or use a removed palette, the clipboard shall be emptied.
   - Tests: untested
 - **UI-ARRANGING-016** — If pasted elements came from a different project than the target editor's resource, then the paste shall fail with the status "Copying arranger elements across projects is not permitted" and change nothing.
-  - Tests: untested
+  - Tests: `GraphicsEditorElementPasteTests.ApplyPaste_FromAnotherProject_IsRefused`
 - **UI-ARRANGING-017** — The canvas shall draw a floating element paste with a magenta overlay and a floating pixel paste with a blue overlay, both clipped to the arranger.
   - Tests: manual — paste elements and pixels.
 
@@ -234,4 +235,3 @@ Element-level work in the graphics editor (UI-GRAPHICS-EDITOR): selecting, copyi
 - Hiding the symmetry tools leaves a selected symmetry tool active.
 - "Add as New Scattered Arranger..." always adds at the project root, not beside the source resource.
 - Pixel paste between arrangers with different palettes succeeds only by exact index or exact palette color; there is no nearest-color mapping (backlog: nearest-color pixel paste).
-- `ElementCopierTests` is entirely commented out; no test covers element paste cropping or the cross-project refusal.

@@ -94,7 +94,7 @@ A codec decodes one element's stored bits into pixels and encodes them back: pal
   - Tests: untested
 - **LIB-CODECS-011** — If a codec reports `CanEncode` false, then encoding through it shall throw `NotSupportedException`, and any arranger with an element using it is read-only (LIB-ARRANGERS).
   - Tests: `ReadOnlyArrangerTests.IsReadOnly_DecodeOnlyCodec_IsTrue`, `IndexedCodecContract.PixelsToBytesToPixels_RoundTrips` (run by `SamplePluginContractTests` over the decode-only sample codecs)
-- **LIB-CODECS-012** — When asked for a preferred size, a resizable codec shall round the request down to a multiple of its resize increment, never below one increment; a non-resizable codec shall return its default size.
+- **LIB-CODECS-012** — When asked for a preferred size, a resizable codec shall round the request down to a multiple of that dimension's resize increment, never below one increment; a non-resizable codec, and a dimension whose increment is 0 (plugins only, LIB-PLUGINS-009), shall return the default size.
   - Tests: `IndexedCodecContract.ResizeIncrements_AreHonored`
 
 ### Flow codecs

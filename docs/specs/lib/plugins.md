@@ -94,7 +94,7 @@ Plugins add codecs that XML cannot express. A plugin compiles against `ImageMagi
 - A plugin built against an older minor version loads against a newer host; the runtime binds it to the host's assembly.
 - A plugin folder that also contains `ImageMagitek.dll` loads it privately; its types do not unify with the host's and are ignored.
 - An empty `_plugins` folder, or one with subdirectories lacking `<sub>.dll`, loads nothing and reports nothing.
-- A plugin with one resizable dimension reports `CanResize` true; its fixed dimension's increment is 0, which the UI's resize steps do not expect. No sample has this shape.
+- A plugin with one resizable dimension reports `CanResize` true and an increment of 0 for its fixed dimension; the graphics editor enables only the resizable dimension's size box (UI-GRAPHICS-EDITOR-024). No sample has this shape.
 
 ## Threading and lifetime
 
@@ -111,7 +111,7 @@ Plugins add codecs that XML cannot express. A plugin compiles against `ImageMagi
 - **Its own `CodecLayout` and `PluginColor`.** They mirror `ImageLayout` and `ColorRgba32`. Reason: the contract must not reference core types. `PluginColor` has `ColorRgba32`'s layout, so the adapter reinterprets the span instead of copying it.
 - **One plugin instance per created codec, from a public parameterless constructor.** Rejected: a plugin factory interface; shared stateless instances. Replaces the earlier decision that the factory picks a `(Palette, int, int)` or `(Palette)` constructor.
 - **`AddCodecPlugin` replaces `AddCodec(Type)`.** `CodecFactory.AddCodec` and `ICodecService.AddCodec` are removed. Reason: no caller remained besides plugin registration, and a back door taking any `IGraphicsCodec` type would let plugins bypass the contract. Rejected: keeping both.
-- **Size is chosen by the host.** A dimension with increment 0 is always the default; otherwise the request is rounded like `GetPreferredWidth`/`Height`. Reason: plugins never see a size they did not declare.
+- **Size is chosen by the host.** A dimension with increment 0 is always the default; otherwise the request is rounded like `GetPreferredWidth`/`Height`. Reason: plugins never see a size they did not declare. One fixed and one resizable dimension is a valid shape (a font of fixed height and variable width) and is kept in the 1.0 contract; the UI fixes that axis. Rejected: refusing it at registration (narrows the frozen contract for no safety gain).
 - **Registration validates `CodecInfo`.** A failing type is skipped and reported, like a colliding name.
 - **A plugin DLL that fails to load is skipped whole.** Any exception while loading the assembly or enumerating its types skips that plugin directory. Reason: types from a partially loaded assembly can fail later when a member touches a missing dependency. Rejected: registering the loadable types from `ReflectionTypeLoadException.Types`. A type that fails registration is skipped on its own.
 - **Contract version is major.minor, checked at load.** The referenced version is read from the assembly's references before its types are enumerated. Rejected: no check (fails later with `MissingMethodException`); exact match (breaks plugins on every additive change).
@@ -132,4 +132,3 @@ Plugins add codecs that XML cannot express. A plugin compiles against `ImageMagi
 ## Open items
 
 - Package validation has no baseline until 1.0 ships (BACKLOG).
-- A plugin with one resizable dimension gives the UI a 0 resize step on the fixed axis (BACKLOG).

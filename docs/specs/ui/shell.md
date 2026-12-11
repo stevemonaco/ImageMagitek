@@ -210,14 +210,12 @@ The main window of TileShop.UI: docking layout, the File/Edit/View/Help menus, t
 
 - **UI-SHELL-070** — The status bar shall show, left to right: the active editor's activity color swatch (only when it has one), its activity message, its pending-operation message, the latest status message, and at the right end the notification area.
   - Tests: manual — hover a pixel in Draw mode and check the swatch and message; DevTools — in an arranger, Edit → Select All, Copy, Paste, then the status bar shows "Press [Enter] to Apply Paste".
-- **UI-SHELL-071** — When a Short status message arrives, the status bar shall show it and clear it 2 s later unless a newer message replaces it.
+- **UI-SHELL-071** — When a status message arrives, the status bar shall show it and clear it 2 s later unless a newer message replaces it.
   - Tests: untested
-- **UI-SHELL-072** (inherited) — The Short message duration shall be 2 s.
+- **UI-SHELL-072** (inherited) — The status message duration shall be 2 s.
   - Tests: untested
-- **UI-SHELL-073** — When an Indefinite status message arrives, the status bar shall show it until another message arrives.
-  - Tests: untested
-- **UI-SHELL-074** — When a Reset status message arrives, the status bar shall clear the status message.
-  - Tests: untested
+- ~~**UI-SHELL-073**~~ — Removed: no code sent Indefinite status messages; the duration was removed (decision "Status messages are short only").
+- ~~**UI-SHELL-074**~~ — Removed: no code sent Reset status messages; the duration was removed (decision "Status messages are short only").
 
 ### Notifications
 
@@ -350,7 +348,8 @@ The main window of TileShop.UI: docking layout, the File/Edit/View/Help menus, t
 - **Hotkeys dispatch window-wide but defer to text boxes.** Plain-key hotkeys are skipped while a TextBox has focus; chords still run. Reason: tool hotkeys must work without clicking the canvas, but typing a number into a toolbar box must not trigger tools.
 - **No Plugins menu for 1.0.** Loaded plugin codecs are listed in About instead, so users can confirm a plugin loaded. Rejected: a plugin manager UI (non-goal for 1.0).
 - **Preferences dialog covers only persisted settings.** Theme, grid colors, numeric base, symmetry tools, default palette and NES master palette. Reason: settings reachable only through files users have never seen are not really user-facing. The NES palette is a nullable `UserPreferences.NesPalette` override of appsettings.json applied at bootstrap, so it needs a restart; the list shows every JSON palette in `_palettes`, not only 64-entry ones. The default palette works the same way through `UserPreferences.DefaultPalette`, listing only the global palettes, because projects and codecs resolve the default among them. View → Set Theme was removed because Preferences already holds the theme; Show Gridlines and Grid Settings stay in View because they act on the open editor, while Preferences only sets defaults for new editors. Rejected: applying a new default without restart (codecs, project loading and saving read the default once at bootstrap; a reload mechanism is in the backlog).
-- **Status bar uses one reusable 2 s timer.** Short restarts it, Indefinite stops it, Reset clears the message. Reason: the earlier `async void` handler dropped Indefinite and Reset messages.
+- **Status bar uses one reusable 2 s timer.** Each message restarts it, so a newer message is never cleared by an older message's timer. It replaced an `async void` handler that dropped some messages.
+- **Status messages are short only.** `NotifyStatusMessage` carries no duration. Reason: no code ever sent the Indefinite or Reset durations, and lasting editor state already has the activity and pending-operation messages (UI-SHELL-070). Rejected: keeping the unused durations for future senders.
 - **No debug load button.** The Debug-only "Load FF2" title-bar button was removed; the welcome screen's Recent Projects list (UI-WELCOME-021) reopens a test project in one click, and DevTools can click it. Rejected: keeping a hardcoded `D:\` path in the source for a shortcut the recent list already gives.
 - **Standalone files are not remembered.** The recent list follows `ProjectOpened` and skips standalone trees; standalone files are not restored on next launch.
 - **Dialogs are in-window overlays.** All dialogs go through `IInteractionService` and the `RootDialogHost`, so view models never touch windows and hotkeys can be suspended while one is open.
@@ -386,5 +385,4 @@ The main window of TileShop.UI: docking layout, the File/Edit/View/Help menus, t
 ## Open items
 
 - UI-SHELL-104 changed an `(inherited)` requirement (Warning instead of Error, `%LOCALAPPDATA%/TileShop/` instead of the working directory) as recommended when startup tolerance was decided; the marker stays until the user confirms it.
-- No code sends `Indefinite` or `Reset` status messages; UI-SHELL-073/074 are reachable only in principle.
-- Command-line and OS integration is open (backlog): `Program.Main` passes `args` to Avalonia and nothing reads them; there is no window drop handler.
+- Command-line and OS integration is deferred past 1.0 (backlog): `Program.Main` passes `args` to Avalonia and nothing reads them; there is no window drop handler.

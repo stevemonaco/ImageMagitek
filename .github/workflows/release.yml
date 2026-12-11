@@ -24,7 +24,7 @@ jobs:
           global-json-file: global.json
       - name: Publish
         shell: pwsh
-        run: ./publish.ps1 -Rid ${{ matrix.rid }}
+        run: ./publish.ps1 -Rid ${{ matrix.rid }} -ReadyToRun
       - uses: actions/upload-artifact@v4
         with:
           name: zips-${{ matrix.rid }}

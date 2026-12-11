@@ -278,6 +278,84 @@ public class IndexedImageTests
         Assert.Equal(1, image.GetPixel(2, 3));
     }
 
+    [Fact]
+    public void CanSetPixel_ChecksBoundsCellPaletteAndDepth()
+    {
+        var palette = TestImageGenerator.CreateDistinctPalette(4);
+        var arranger = ArrangerTestFactory.CreateArranger(PixelColorType.Indexed, 2, 1,
+            (_, _) => CodecTestHelpers.CreateCodec(_fixture.CodecFactory, "SNES 2bpp", 8, 8, palette));
+        arranger.ResetElement(1, 0);
+        var image = new IndexedImage(arranger);
+
+        Assert.True(image.CanSetPixel(0, 0, palette[3]).HasSucceeded);
+        Assert.True(image.CanSetPixel(16, 0, palette[3]).HasFailed);
+        Assert.True(image.CanSetPixel(-1, 0, palette[3]).HasFailed);
+        Assert.True(image.CanSetPixel(8, 0, palette[3]).HasFailed);
+        Assert.True(image.CanSetPixel(0, 0, new ColorRgba32(200, 1, 1, 255)).HasFailed);
+        Assert.True(image.CanSetPixel(0, 0, palette[5]).HasFailed);
+    }
+
+    [Fact]
+    public void SetPixelByColor_StoresFirstExactIndex()
+    {
+        var palette = CreateDuplicatePalette();
+        var arranger = ArrangerTestFactory.CreateArranger(PixelColorType.Indexed, 2, 1,
+            (_, _) => CodecTestHelpers.CreateCodec(_fixture.CodecFactory, "SNES 4bpp", 8, 8, palette));
+        arranger.ResetElement(1, 0);
+        var image = new IndexedImage(arranger);
+
+        image.SetPixel(2, 3, palette[9]);
+
+        Assert.Equal(1, image.GetPixel(2, 3));
+        Assert.Throws<ArgumentException>(() => image.SetPixel(2, 3, new ColorRgba32(1, 2, 3, 4)));
+        Assert.Throws<InvalidOperationException>(() => image.SetPixel(8, 0, palette[1]));
+    }
+
+    [Fact]
+    public void GetPixelColor_UsesPaletteOfElementUnderPixel()
+    {
+        var first = TestImageGenerator.CreateDistinctPalette(4);
+        var second = CreateDuplicatePalette();
+        var arranger = ArrangerTestFactory.CreateArranger(PixelColorType.Indexed, 3, 1,
+            (x, _) => CodecTestHelpers.CreateCodec(_fixture.CodecFactory, "SNES 4bpp", 8, 8, x == 0 ? first : second));
+        arranger.ResetElement(2, 0);
+        var image = new IndexedImage(arranger);
+        image.SetPixel(1, 1, 4);
+        image.SetPixel(9, 1, 4);
+        var offset = new IndexedImage(arranger, 8, 0, 16, 8);
+        offset.SetPixel(0, 0, 7);
+
+        Assert.Equal(first[4], image.GetPixelColor(1, 1));
+        Assert.Equal(second[4], image.GetPixelColor(9, 1));
+        Assert.Equal(second[7], offset.GetPixelColor(0, 0));
+        Assert.Throws<InvalidOperationException>(() => image.GetPixelColor(16, 0));
+    }
+
+    [Fact]
+    public void FloodFill_DoesNotCrossIntoElementWithOtherPalette()
+    {
+        var first = TestImageGenerator.CreateDistinctPalette(4);
+        var second = CreateDuplicatePalette();
+        var arranger = ArrangerTestFactory.CreateArranger(PixelColorType.Indexed, 3, 1,
+            (x, _) => CodecTestHelpers.CreateCodec(_fixture.CodecFactory, "SNES 4bpp", 8, 8, x < 2 ? first : second));
+        var image = new IndexedImage(arranger);
+
+        Assert.True(image.FloodFill(0, 0, 5));
+
+        for (int y = 0; y < image.Height; y++)
+            for (int x = 0; x < image.Width; x++)
+                Assert.Equal(x < 16 ? 5 : 0, image.GetPixel(x, y));
+    }
+
+    [Fact]
+    public void FloodFill_FillIndexEqualsStart_ReturnsFalse()
+    {
+        var image = new IndexedImage(CreateArranger("SNES 4bpp", 2, 1));
+
+        Assert.False(image.FloodFill(0, 0, 0));
+        Assert.All(image.Image, x => Assert.Equal(0, x));
+    }
+
     private static Palette CreateDuplicatePalette()
     {
         var distinct = TestImageGenerator.CreateDistinctPalette(4);

@@ -153,23 +153,29 @@ public abstract class IndexedCodecContract
 
         var widthIncrement = codec.WidthResizeIncrement;
         var heightIncrement = codec.HeightResizeIncrement;
-        Assert.True(widthIncrement > 0, $"{nameof(IGraphicsCodec.WidthResizeIncrement)} is {widthIncrement}");
-        Assert.True(heightIncrement > 0, $"{nameof(IGraphicsCodec.HeightResizeIncrement)} is {heightIncrement}");
+        Assert.True(widthIncrement >= 0, $"{nameof(IGraphicsCodec.WidthResizeIncrement)} is {widthIncrement}");
+        Assert.True(heightIncrement >= 0, $"{nameof(IGraphicsCodec.HeightResizeIncrement)} is {heightIncrement}");
+        Assert.True(widthIncrement > 0 || heightIncrement > 0, "A resizable codec has no positive increment");
 
-        foreach (var request in new[] { 1, width - 1, width, width + 1, 3 * width + 1 })
+        AssertPreferredSizes("width", codec.GetPreferredWidth, width, widthIncrement, codec.DefaultWidth);
+        AssertPreferredSizes("height", codec.GetPreferredHeight, height, heightIncrement, codec.DefaultHeight);
+
+        var expectedWidth = widthIncrement > 0 ? 2 * widthIncrement : codec.DefaultWidth;
+        var expectedHeight = heightIncrement > 0 ? 2 * heightIncrement : codec.DefaultHeight;
+        var resized = CreateCodec(codecName, 2 * Math.Max(widthIncrement, 1), 2 * Math.Max(heightIncrement, 1));
+        Assert.Equal((expectedWidth, expectedHeight), (resized.Width, resized.Height));
+    }
+
+    private static void AssertPreferredSizes(string axis, Func<int, int> getPreferred, int size, int increment, int defaultSize)
+    {
+        foreach (var request in new[] { 1, size - 1, size, size + 1, 3 * size + 1 })
         {
-            var preferred = codec.GetPreferredWidth(request);
-            Assert.True(preferred > 0 && preferred % widthIncrement == 0, $"Preferred width {preferred} for {request} is not a positive multiple of {widthIncrement}");
+            var preferred = getPreferred(request);
+            if (increment == 0)
+                Assert.True(preferred == defaultSize, $"Preferred {axis} {preferred} for {request} is not the fixed default {defaultSize}");
+            else
+                Assert.True(preferred > 0 && preferred % increment == 0, $"Preferred {axis} {preferred} for {request} is not a positive multiple of {increment}");
         }
-
-        foreach (var request in new[] { 1, height - 1, height, height + 1, 3 * height + 1 })
-        {
-            var preferred = codec.GetPreferredHeight(request);
-            Assert.True(preferred > 0 && preferred % heightIncrement == 0, $"Preferred height {preferred} for {request} is not a positive multiple of {heightIncrement}");
-        }
-
-        var resized = CreateCodec(codecName, 2 * widthIncrement, 2 * heightIncrement);
-        Assert.Equal((2 * widthIncrement, 2 * heightIncrement), (resized.Width, resized.Height));
     }
 
     [Theory]

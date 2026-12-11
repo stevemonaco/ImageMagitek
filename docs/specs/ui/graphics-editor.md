@@ -144,9 +144,9 @@ The graphics editor is the document tab that shows one arranger (LIB-ARRANGERS) 
   - Tests: untested
 - **UI-GRAPHICS-EDITOR-023** — While in View mode, the toolbar shall offer a Codec combo listing every supported codec; choosing one shall switch the arranger's codec at the current offset, reset the grid spacing, keep the palette list and the chosen palette while both codecs are indexed (UI-GRAPHICS-EDITOR-053 covers indexed/direct switches), and switch snapping to element (tiled codec) or pixel and hide gridlines (single-image codec).
   - Tests: untested
-- **UI-GRAPHICS-EDITOR-024** — While in View mode with a tiled codec, the toolbar shall show element pixel width/height boxes, enabled only when the codec can resize, stepping by the codec's resize increments and snapping each value to the codec's preferred size.
+- **UI-GRAPHICS-EDITOR-024** — While in View mode with a tiled codec, the toolbar shall show element pixel width/height boxes, each enabled only when the codec can resize and that dimension's increment is above 0 (a plugin can fix one dimension, LIB-PLUGINS-009), stepping by the codec's resize increments and snapping each value to the codec's preferred size.
   - Tests: untested
-- **UI-GRAPHICS-EDITOR-025** — While in View mode, the toolbar shall show the arranger size in elements (tiled) or pixels (single-image); a tiled width or height is rounded down to a multiple of the element layout's width or height, never below one layout.
+- **UI-GRAPHICS-EDITOR-025** — While in View mode, the toolbar shall show the arranger size in elements (tiled) or pixels (single-image); a tiled width or height is rounded down to a multiple of the element layout's width or height, never below one layout; a single-image pixel box is enabled under the same rule as UI-GRAPHICS-EDITOR-024.
   - Tests: untested
 - **UI-GRAPHICS-EDITOR-026** — While in View mode on a sequential arranger, / and . shall expand and shrink the width, and ; and L shall expand and shrink the height, by one layout (tiled) or one codec increment (single-image), never shrinking below one increment; the size boxes' tooltips name these keys.
   - Tests: untested

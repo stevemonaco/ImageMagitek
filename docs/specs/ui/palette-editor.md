@@ -236,9 +236,11 @@ The document editor for one palette: a swatch grid beside a color editor, a coll
 
 ### Read-only palettes
 
-- **UI-PALETTE-EDITOR-090** — While the palette is read-only (LIB-PALETTES-049: a built-in global palette, or file or scattered colors on a read-only data file), the editor shall show a "Read Only" badge, hide the Sources section and Assign, and disable the color controls, the transparency checkbox, Import, Change Color Model, Paste, Swap and Gradient.
+- ~~**UI-PALETTE-EDITOR-090**~~ — Removed: named built-in global palettes, which no UI path opens in the editor; replaced by UI-PALETTE-EDITOR-092.
+- ~~**UI-PALETTE-EDITOR-091**~~ — Removed: named built-in global palettes, which no UI path opens in the editor; replaced by UI-PALETTE-EDITOR-093.
+- **UI-PALETTE-EDITOR-092** — While the palette is read-only (LIB-PALETTES-049: file or scattered colors on a read-only data file), the editor shall show a "Read Only" badge, hide the Sources section and Assign, and disable the color controls, the transparency checkbox, Import, Change Color Model, Paste, Swap and Gradient.
   - Tests: manual — set the read-only attribute on a data file and open a palette with file colors on it; check the Read Only badge and that Sources is hidden.
-- **UI-PALETTE-EDITOR-091** — While the palette is read-only (LIB-PALETTES-049: a built-in global palette, or file or scattered colors on a read-only data file), Save and assigned colors (including from the flyout) shall change nothing; Copy and Export stay available.
+- **UI-PALETTE-EDITOR-093** — While the palette is read-only, Save and assigned colors (including from the flyout) shall change nothing; Copy and Export stay available.
   - Tests: manual — on that palette, Save and the flyout leave the data file unchanged.
 
 ### Hotkeys and Edit menu
@@ -299,7 +301,7 @@ The document editor for one palette: a swatch grid beside a color editor, a coll
 - **No reordering or moving colors.** Reason: it changes how every arranger using those indices looks; left out of 1.0.
 - **Layout: grid beside the editor, sources collapsed.** Reason: editing should not scroll the grid away, and sources are set up once and rarely touched. Selecting a swatch highlights its source and shows its file offset, so finding a color's location needs no counting.
 - **Change color model reinterprets, it does not convert.** File runs keep their start and count and are re-read at the new size; foreign values keep their bits; scattered fields stay as they are. Reason: fixes a palette created with the wrong model without deleting and recreating it.
-- **Built-in palettes stay read-only; projects start from them as templates.** The Add Palette dialog (UI-PROJECT-TREE) copies a built-in palette's colors and model into a new project palette. A "Duplicate to project" command was planned; the template option is what exists.
+- **Built-in palettes are not opened in the editor; projects start from them as templates.** The Add Palette dialog (UI-PROJECT-TREE) copies a built-in palette's colors and model into a new project palette. Reason: the template covers the need to edit a copy, and a read-only view of a built-in palette adds little. Rejected for 1.0: a "Duplicate to project" command plus a way to open global palettes read-only.
 - **Palette files: JASC `.pal` and `.gpl` only, imported as project-native colors.** Reason: the common formats first; RIFF, ACT and HEX later. Imported colors have no location in the data file, so they become project colors.
 - **Copies inside the editor paste exactly.** The editor keeps its last copy as raw colors and uses it when the clipboard still holds that copy's text. Reason: raw values survive, where a round trip through RGBA hex could approximate them.
 - **Editing state in plain classes.** `PaletteEditSession` and `PaletteSelection` hold history, pending colors and selection without Avalonia, so edit → undo → redo → save → reload is unit-tested against a `MemoryDataSource`.
@@ -314,7 +316,6 @@ The document editor for one palette: a swatch grid beside a color editor, a coll
 
 ## Open items
 
-- No UI path opens a built-in global palette in the editor (editors open from project-tree palettes only); the read-only mode (UI-PALETTE-EDITOR-090, -091) is reached through palettes with file colors on a read-only data file. A planned "Duplicate to project" command for global palettes does not exist; the Add Palette template is the closest feature.
 - The editor decides read-only mode when it opens. A project-colors-only palette on a read-only data file stays editable; if the user adds file color sources in Sources and saves, `SavePalette` returns false and Save shows "Save Error" (the session's commit-failure path). Excluding file sources on a read-only data file from Sources is not planned.
 - `DiscardChangesAsync` rewrites the resource file because "a whole-project save may have written" pending edits, but the committed model (UI-PALETTE-EDITOR-028) already prevents that. The rewrite looks redundant.
 - Save writes the resource file even when nothing is pending (UI-PALETTE-EDITOR-024).

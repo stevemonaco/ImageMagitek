@@ -73,13 +73,13 @@ An image is an editable pixel buffer over an arranger, or a rectangle of one: pa
 - **LIB-IMAGES-008** — If a pixel or row outside the image is read or written, then the image shall throw an out-of-range error.
   - Tests: untested
 - **LIB-IMAGES-009** — Element lookups by image pixel shall offset by the image's left and top edge into arranger coordinates.
-  - Tests: untested
+  - Tests: `IndexedImageTests.GetPixelColor_UsesPaletteOfElementUnderPixel`
 - **LIB-IMAGES-010** — When an indexed pixel is set by color, the image shall store the first palette index whose color equals it exactly, and fail when the pixel's element has no indexed codec or the palette lacks the color.
-  - Tests: untested
+  - Tests: `IndexedImageTests.SetPixelByColor_StoresFirstExactIndex`
 - **LIB-IMAGES-011** — The can-set check for an indexed pixel color shall fail when the pixel is outside the image, its cell is empty, its codec is not indexed, it has no palette, the palette lacks the color, or the color's index is beyond the codec's color depth.
-  - Tests: untested
+  - Tests: `IndexedImageTests.CanSetPixel_ChecksBoundsCellPaletteAndDepth`
 - **LIB-IMAGES-012** — When an indexed pixel's color is read, the image shall return its element palette's color for the stored index, and fail when the cell has no indexed codec.
-  - Tests: untested
+  - Tests: `IndexedImageTests.GetPixelColor_UsesPaletteOfElementUnderPixel`
 - **LIB-IMAGES-032** — When an indexed pixel is painted with an index of a source palette, the image shall store that index if the pixel's element uses that palette and the index fits the codec's color depth; otherwise it shall store the first index of the element's palette whose color equals the source palette's color at that index, and fail as LIB-IMAGES-010 does. It reports the index it stored.
   - Tests: `IndexedImageTests.PaintIndex_DuplicateColor_WritesChosenIndex`, `IndexedImageTests.PaintIndex_OtherPalette_WritesExactColorIndex`
 
@@ -96,7 +96,7 @@ An image is an editable pixel buffer over an arranger, or a rectangle of one: pa
 - **LIB-IMAGES-033** — When an image is saved, it shall encode every element before writing any; if an encode throws, then the save shall fail and leave every data source unchanged.
   - Tests: `SaveImageTests.IndexedSaveImage_SecondEncodeThrows_LeavesSourceUnchanged`, `SaveImageTests.DirectSaveImage_SecondEncodeThrows_LeavesSourceUnchanged`
 - **LIB-IMAGES-017** — After writing, the save shall flush each distinct data source the arranger's elements reference and raise its data-written notification once.
-  - Tests: untested
+  - Tests: `SaveImageTests.SaveImage_RaisesDataWrittenOncePerDistinctSource`
 - **LIB-IMAGES-018** — Decoding then saving an unmodified image shall leave the source bytes unchanged, and saving pixels then decoding shall return them, for every shipped codec.
   - Tests: `ScatteredArrangerReversibilityTests.DataToImageToData_PreservesRom`, `ScatteredArrangerReversibilityTests.ImageToDataToImage_RoundTrips`, `DirectArrangerRoundTripTests.DataToImageToData_PreservesRom`, `DirectArrangerRoundTripTests.ImageToDataToImage_RoundTrips`, `SequentialArrangerRoundTripTests.RoundTrips_AtNonzeroOffset_AndAfterCodecResize`, `IndexedImageTests.FileDataSource_RoundTrip`
 
@@ -110,9 +110,9 @@ An image is an editable pixel buffer over an arranger, or a rectangle of one: pa
 ### Flood fill
 
 - **LIB-IMAGES-021** — When an indexed image is flood filled from a pixel, every 4-connected pixel with the start index, in elements within their source that use the start element's palette, shall take the fill index; the fill reports whether anything changed.
-  - Tests: `GraphicsEditHistoryTests.FloodFill_IndexedWithClip_UndoRedo`
+  - Tests: `GraphicsEditHistoryTests.FloodFill_IndexedWithClip_UndoRedo`, `IndexedImageTests.FloodFill_DoesNotCrossIntoElementWithOtherPalette`
 - **LIB-IMAGES-022** — If the fill index equals the start index or the start element has no palette, then the indexed fill shall change nothing and return false.
-  - Tests: untested
+  - Tests: `IndexedImageTests.FloodFill_FillIndexEqualsStart_ReturnsFalse`
 - **LIB-IMAGES-023** — When a direct image is flood filled, every 4-connected pixel with the start color, in direct elements within their source, shall take the fill color; a fill color equal to the start color changes nothing.
   - Tests: `GraphicsEditHistoryTests.FloodFill_DirectWithClip_UndoRedo`
 - **LIB-IMAGES-024** — When clip bounds are given, the fill shall not change pixels outside them.
@@ -128,15 +128,15 @@ An image is an editable pixel buffer over an arranger, or a rectangle of one: pa
 - **LIB-IMAGES-026** — When pixels are copied from an arranger, the copy shall render that pixel rectangle into a new image of the arranger's kind; copying indexed pixels from a direct arranger, or direct pixels from an indexed one, shall fail.
   - Tests: `GraphicsEditHistoryTests.PixelPaste_UndoRedo`
 - **LIB-IMAGES-027** — If a pixel paste overruns the source or the destination, or either region touches an empty cell, then the paste shall fail without change.
-  - Tests: untested
+  - Tests: `ImageCopierTests.CopyPixels_Overrun_FailsWithoutChange`, `ImageCopierTests.CopyPixels_RegionTouchesBlankElement_Fails`
 - **LIB-IMAGES-028** — When pasting indexed into indexed, the copier shall try the requested remap operations in order and apply the first whose check passes: exact index passes only when every source index is below `1 << ` the destination element's codec color depth, and copies indices; exact palette colors writes each source color's exact index in the destination palette.
-  - Tests: `GraphicsEditHistoryTests.PixelPaste_UndoRedo`, `ImageCopierTests.CopyPixels_ExactIndex_IndexAboveDestDepth_Fails`, `ImageCopierTests.CopyPixels_ExactIndexThenColors_IndexAboveDestDepth_UsesColors`, `ImageCopierTests.CopyPixels_ExactIndex_DestHoldsHighIndex_Succeeds`
+  - Tests: `GraphicsEditHistoryTests.PixelPaste_UndoRedo`, `ImageCopierTests.CopyPixels_ExactIndex_IndexAboveDestDepth_Fails`, `ImageCopierTests.CopyPixels_ExactIndexThenColors_IndexAboveDestDepth_UsesColors`, `ImageCopierTests.CopyPixels_ExactIndex_DestHoldsHighIndex_Succeeds`, `ImageCopierTests.CopyPixels_IndexedPixelCopy_PastesWholeCopyAtDestStart`, `ImageCopierTests.CopyPixels_ExactPaletteColors_WritesDestPaletteIndexOfEachColor`, `ImageCopierTests.CopyPixels_BothOperationsPass_AppliesFirstRequested`
 - **LIB-IMAGES-029** — When pasting direct into indexed, both exact operations shall write the exact palette index of each source color and fail if any color is missing from the destination palette.
-  - Tests: untested
+  - Tests: `ImageCopierTests.CopyPixels_DirectToIndexed_WritesExactPaletteIndex`, `ImageCopierTests.CopyPixels_DirectToIndexed_ColorMissingFromPalette_FailsWithoutChange`
 - **LIB-IMAGES-030** — When pasting indexed into direct, the copier shall write each source pixel's palette color; direct into direct copies colors.
-  - Tests: untested
+  - Tests: `ImageCopierTests.CopyPixels_IndexedToDirect_WritesPaletteColors`, `ImageCopierTests.CopyPixels_DirectToDirect_CopiesColorsAtOffsets`
 - **LIB-IMAGES-031** — If no requested remap operation succeeds, then the paste shall fail with "no suitable copy method".
-  - Tests: untested
+  - Tests: `ImageCopierTests.CopyPixels_NoOperationPasses_FailsWithoutChange`, `ImageCopierTests.CopyPixels_DirectToIndexed_ColorMissingFromPalette_FailsWithoutChange`
 
 ## Invariants
 

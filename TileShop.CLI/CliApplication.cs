@@ -84,7 +84,7 @@ public sealed class CliApplication
         };
         _importCommand.Aliases.Add("Import");
 
-        _importAllCommand = new Command("importall", "Imports a PNG into every scattered arranger, skipping read-only arrangers")
+        _importAllCommand = new Command("importall", "Imports a PNG into every scattered arranger, skipping arrangers whose codec cannot encode")
         {
             _projectArgument, _importDirectoryArgument, _logOption,
             _skipMissingFilesOption, _skipBadKeysOption, _matchOption, _maxDistanceOption, _transparentIndexZeroOption

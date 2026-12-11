@@ -9,6 +9,7 @@ sources:
   - TileShop.CLI/Commands
   - TileShop.CLI/CommandHandlers
   - TileShop.CLI/Porters
+  - docs/cli.md
 types:
   - Program
   - CliApplication
@@ -197,6 +198,7 @@ depends:
 - **Help and version are successes.** They print with no status line and nothing logged. Reason: asking for help is not a failed operation.
 - **The logger is built after parsing.** An explicit `--log` path gets a non-rolling file sink, so the file named is the file written; the default is `errorlogCLI.txt` in the application directory, rolling monthly. Parse errors, before a log path is known, use the default. Serilog's file sink drops writes it cannot make (`SelfLog`). Reason: the documented default, and a build tree free of log files. Rejected: the current directory (litters the caller's tree, and was never the stated intent).
 - **Plugins load like the UI's.** `CliBootstrap` calls `CreatePluginService` after the codec service and before the serializer factory, in the UI's order. How a bad plugin DLL is tolerated is decided in ARCHITECTURE.md §6 and LIB-PLUGINS.
+- **`docs/cli.md` is the user-facing reference.** A change to a verb, option or exit code updates it in the same change. Reason: users read the doc, not this spec, and a reference that lags the CLI misleads toolchain scripts. Rejected: the README (crowds the page) and deferring to `--help` alone (no browsable reference).
 
 ## Non-goals
 

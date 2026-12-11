@@ -53,6 +53,31 @@ public class SaveImageTests
         Assert.Equal(before, CodecTestHelpers.ReadAll(source));
     }
 
+    [Theory]
+    [InlineData(PixelColorType.Indexed)]
+    [InlineData(PixelColorType.Direct)]
+    public void SaveImage_RaisesDataWrittenOncePerDistinctSource(PixelColorType colorType)
+    {
+        var palette = TestImageGenerator.CreateDistinctPalette(8);
+        Func<int, int, IGraphicsCodec> createCodec = colorType == PixelColorType.Indexed
+            ? (_, _) => new IndexedCodecPluginAdapter(new CopyIndexedPlugin(), palette)
+            : (_, _) => new DirectCodecPluginAdapter(new CopyDirectPlugin());
+        var arranger = ArrangerTestFactory.CreateArranger(colorType, 3, 1, createCodec);
+        var shared = arranger.GetElement(0, 0)!.Value.Source;
+        var other = new MemoryDataSource("other", (int)shared.Length);
+        arranger.SetElement(arranger.GetElement(1, 0)!.Value.WithFile(other, BitAddress.Zero), 1, 0);
+        var counts = new int[2];
+        shared.DataWritten += (_, _) => counts[0]++;
+        other.DataWritten += (_, _) => counts[1]++;
+
+        if (colorType == PixelColorType.Indexed)
+            new IndexedImage(arranger).SaveImage();
+        else
+            new DirectImage(arranger).SaveImage();
+
+        Assert.Equal([1, 1], counts);
+    }
+
     private class CopyIndexedPlugin : IIndexedCodecPlugin
     {
         public CodecInfo Info => _info;
