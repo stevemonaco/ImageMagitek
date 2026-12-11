@@ -4,9 +4,7 @@ The single list of work not done in ImageMagitek and TileShop: known bugs, gaps,
 Small items are taken straight from here and fixed with their spec updated; larger ones become a change proposal in `docs/changes/` first (see [docs/changes/README.md](changes/README.md)).
 When an item is closed, its line is deleted.
 
-**1.0** marks items that block the 1.0 release ([ARCHITECTURE.md](ARCHITECTURE.md) §1): they lose work, corrupt data, freeze the project format, or leave a visible control that does nothing. Out of scope for 1.0: direct-color XML codecs, compression ([proposal](changes/compression-support.md)), container scanners ([proposal](changes/container-scanners.md)), new platforms and color models, new drawing or selection tools, layers, tilemaps, scripting, and opening files from the command line or by drag and drop. Candidates for 1.1, roughly in order: sequential arrangers as project resources, export from sequential views and selections, CLI `--json` output and key globs, OS clipboard, tool hotkeys; then compression and direct-color XML codecs.
-
-Every **1.0** item belongs to a change proposal, linked at the end of its line: [release-1-0](changes/release-1-0.md). A **1.0** line with no link has no proposal yet.
+1.0.0 shipped on 2026-12-11. Left out of 1.0: direct-color XML codecs, compression ([proposal](changes/compression-support.md)), container scanners ([proposal](changes/container-scanners.md)), new platforms and color models, new drawing or selection tools, layers, tilemaps, scripting, and opening files from the command line or by drag and drop. Candidates for 1.1, roughly in order: sequential arrangers as project resources, export from sequential views and selections, CLI `--json` output and key globs, OS clipboard, tool hotkeys; then compression and direct-color XML codecs.
 
 Found by reading the code, not reproduced, unless a test is named.
 
@@ -36,6 +34,7 @@ Found by reading the code, not reproduced, unless a test is named.
 
 - [LIB-PROJECT-SERVICE] Whether `ApplyResourceDeletionAsync` should report a kept non-empty folder as a failure although its nodes were removed; done when decided.
 - [UI-PROJECT-TREE] A data file's missing state is read only on project open, so it does not update if the file disappears or reappears mid-session; done when refreshed, or the decision to leave it is recorded.
+- [UI-EDITORS] Whether a color-flyout edit in a graphics editor moves focus to the palette editor tab: `PaletteColorAssignedMessage` is meant to open the palette editor in the background, but adding an editor activates its tab (UI-EDITORS-012); done when checked by hand and either fixed or the behavior recorded.
 
 ## Feature gaps
 
@@ -109,31 +108,5 @@ Found by reading the code, not reproduced, unless a test is named.
 ## Release engineering and documentation
 
 - Codec XML authoring guide and plugin authoring guide (deferred past 1.0); decide whether to ship the plugin contract tests as a package for plugin authors or document copying them from the test project.
-- [LIB-PLUGINS] After 1.0 ships, set `PackageValidationBaselineVersion` to 1.0.0 on `ImageMagitek.Plugins.Contracts` so CI rejects breaking contract changes in 1.x.
+- [LIB-PLUGINS] Set `PackageValidationBaselineVersion` to 1.0.0 on `ImageMagitek.Plugins.Contracts` so CI rejects breaking contract changes in 1.x. Blocked: package validation downloads the baseline package, and 1.0.0 is not on NuGet; done when the 1.0.0 package is published (or a local baseline feed is added) and the baseline is set.
 - [ARCHITECTURE] The spec format (front matter, ids, cited tests and paths exist, type ownership) is not enforced; done when a test in `ImageMagitek.UnitTests` checks it, as Monaco.Presto's `SpecTests` does.
-
-## Manual checks
-
-DevTools cannot drive pointer gestures, drag and drop, or popups, so these need a person in the running Debug app. They are run as part of the 1.0 release QA pass ([proposal](changes/release-1-0.md)). Each spec's `manual —` requirements are the full list; these are the ones still pending from earlier milestones.
-
-- [UI-EDITORS] Rename, move and delete in the project tree with editors open; palette edits appear live in graphics editors; saving or importing pixels refreshes other unmodified editors on the same data.
-- [UI-EDITORS] `PaletteColorAssignedMessage` is meant to open the palette editor in the background, but adding an editor activates its tab: check whether focus jumps to the palette tab after a color-flyout edit.
-- [UI-PROJECT-TREE] Drop onto a folder and onto an invalid target; rename a ROM, reopen the project, relink.
-- [UI-PROJECT-TREE] Standalone files: Open File on a ROM shows a root with no expander and a file icon; double-click or Enter opens a new editor each time; reopening the file, or opening one already in a project, selects the existing node; two editors on one standalone file refresh each other after a save; Close and Create Project from File... work, with the data file node selected afterwards; the recent list is unchanged; "Open File..." sits above "Open Project..."; Close All Projects closes a project data file's sequential editor; "Add as New Scattered Arranger..." is disabled with its hint in a standalone editor.
-- [UI-GRAPHICS-EDITOR] Saving a sequential editor in Draw mode, both standalone and for a project data file.
-- [UI-ARRANGING] Drag a selection within an editor and between editors; drop with and without Shift; drop pixels onto a read-only arranger.
-- [UI-DRAWING] A color-flyout edit marks the palette editor tab modified and lands as a pending, undoable edit; Color Remap is enabled on "Adult Rydia Map" and disabled on "Portraits"; picking and dragging in the Color Remapper.
-- [UI-IMAGE-IO] Preview pan, zoom and peek; selecting and double-clicking report entries; import into an arranger open in an editor.
-- [UI-PALETTE-EDITOR] Shift+click and Ctrl+click on swatches; the Sources → Add flyout for all four kinds, including "Scattered colors..."; assign a color to a scattered entry, Save, and check in a hex editor that only the field bits changed; import and export through the file pickers.
-- [UI-DRAWING] Gesture capture: draw a Pencil stroke, press and release Ctrl mid-stroke, release, draw a second stroke, undo twice and check both strokes are undone; repeat with Shift, and with an Apply Palette drag in Arrange mode. Also check a Shift+drag selection, Shift-hover single select and selection handle drags still work, and that releasing outside the image ends a stroke.
-- [UI-DRAWING] Color Picker on an unlisted palette: copy elements from "Portraits" into "Adult Rydia Map" choosing one whose palette is not listed there, Ctrl+click a pasted pixel in Draw mode, and check the swatches show its palette and Pencil draws.
-- [UI-DRAWING] Pencil with duplicate palette colors: pick the higher duplicate index, draw, save, reopen, and check with Color Picker that the stored index is the chosen one.
-- [UI-ARRANGING] Drops follow Ctrl+V: drag pixels from a sequential editor in View mode onto a scattered editor in Arrange mode and check it switches to Draw before floating; with the target modified, check the Save Changes prompt and that Cancel discards the drop; Shift-drop applies in Draw mode; drag elements onto a sequential editor and check it ends in Draw mode with a pixel paste; drag a selection within a sequential editor in View mode and check that Enter does not write pixels in View mode.
-- [UI-SHELL] Unhandled exceptions (UI-SHELL-140): temporarily throw from a menu command in a Debug build, modify an editor, invoke the command, and check the "Unexpected Error" alert, the log entry, and that after OK the app keeps working and the edit is still unsaved and savable.
-- [UI-SHELL] Exit: modify an editor, then close with the title-bar X, Alt+F4 and File → Exit; choose Cancel (app, edits and projects remain), then Yes (saves and exits). Float a tab and exit (the app shuts down with the floating window open).
-- [UI-EDITORS] Float a tab, then File → Close <name>, and separately delete its resource in the tree: the floating tab closes each time. After closing tabs with their X, the shown tab and the File menu's Close <name> agree.
-- [UI-IMAGE-IO] Export with a missing ROM (alert before the file picker), over a read-only PNG ("Export Error"), and with a modified editor (Yes saves then exports, No exports the saved state and keeps the edits, Cancel stops). Import into a read-only ROM: "Import Error" stacks above the dialog, and the dialog stays open and usable after OK.
-- [UI-ARRANGING] Pastes on `ArrangerSkiaBitmap`: copy and paste elements (Ctrl+C, Ctrl+V) and pixels in Draw mode, drag one, and check the overlay renders and applies as before, including over a Greyscale draw clip.
-- [UI-SHELL] Save All becomes enabled after a pixel edit is applied (DevTools cannot apply a pending paste), and saves every modified editor without prompting.
-- [CLI-COMMANDS] `TileShopCLI print` with `_palettes/Classic.json` renamed in the build output exits -4 (the malformed-codec warning is covered by `CliApplicationTests.BootstrapIssue_PrintsWarningExits0`).
-- [CLI-PUBLISH] In the trimmed single-file publish, `--help`, `export --help` and `--version` exit 0, and with the sample plugin under `_plugins` an arranger using "Last Armageddon Font" exports and `importall` skips it as read-only.

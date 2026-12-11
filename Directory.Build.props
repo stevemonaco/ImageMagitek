@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
 	<PropertyGroup>
-		<VersionPrefix>1.0.0</VersionPrefix>
+		<VersionPrefix>1.0.1</VersionPrefix>
+		<VersionSuffix>preview</VersionSuffix>
 		<Authors>Stephen Monaco</Authors>
 		<Company>Stephen Monaco</Company>
 		<Copyright>Copyright © Stephen Monaco 2026</Copyright>

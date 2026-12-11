@@ -265,4 +265,4 @@ Owns the set of open trees (projects and standalone data files) and every operat
 ## Open items
 
 - Save-as into a subdirectory of the old project's base directory leaves files the old project will load on reopen; foreign XML under a project directory is LIB-PROJECT-FORMAT's.
-- Manual: rename, move and delete in the project tree with editors open; relink after renaming a ROM and reopening; Save Project As... to a new folder, then close and reopen from there.
+- Manual: Save Project As... to a new folder, then close and reopen from there (rename, move, delete with editors open and relink passed the 1.0.0 QA pass).

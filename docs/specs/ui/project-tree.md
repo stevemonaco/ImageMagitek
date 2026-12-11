@@ -294,6 +294,4 @@ The tree pane shows every open project and standalone data file as a projection 
 - New arranger from selection is always added at the project root, not near the source.
 - Dead code: `IsSelected` on node VMs (not bound).
 - Only the VM projection is unit tested; Open File, recent-list, close and convert paths need the file picker or many services and are manual.
-- Manual checks still open: dropping onto a folder and onto an invalid target; rename a ROM, reopen, relink.
-- Manual checks still open: Open File on a ROM shows a root with no expander and a file icon, and double-click/Enter opens a new editor each time; reopening it, or opening a file already in an open project, selects the existing node; two editors on one standalone file refresh each other after a save; Close and Create Project from File... work, with the data file node selected; the recent list is unchanged after Open File; "Add as New Scattered Arranger..." is disabled with its hint in a standalone editor (UI-ARRANGING); "Open File..." sits above "Open Project..."; "Close All Projects" closes a project DataFile's sequential editor tab.
 - `PayloadDragBehavior`, `PayloadDropBehavior` and `DragPayloadStore` are also used by the graphics editor's arranger drag and drop (UI-ARRANGING); this spec owns them.
