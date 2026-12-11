@@ -12,6 +12,7 @@
 		<LangVersion>latest</LangVersion>
 		<TargetFramework>net11.0</TargetFramework>
 		<Nullable>enable</Nullable>
+		<Features>$(Features);runtime-async=on</Features>
 	</PropertyGroup>
 
 	<PropertyGroup Label="Avalonia licensing">
