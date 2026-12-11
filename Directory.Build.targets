@@ -4,4 +4,10 @@
 			<SourceRevisionId>$(SourceRevisionId.Substring(0, 7))</SourceRevisionId>
 		</PropertyGroup>
 	</Target>
+
+	<Target Name="RemovePackageDebugSymbolsFromPublish" AfterTargets="ComputeResolvedFilesToPublishList">
+		<ItemGroup>
+			<ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(Extension)' == '.pdb' and '%(ResolvedFileToPublish.NuGetPackageId)' != ''" />
+		</ItemGroup>
+	</Target>
 </Project>

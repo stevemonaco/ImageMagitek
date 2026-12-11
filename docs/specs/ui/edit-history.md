@@ -36,6 +36,7 @@ types:
   - ResizeArrangerHistoryAction
 tests:
   - GraphicsEditHistoryTests
+  - GraphicsEditorHistoryWiringTests
 depends:
   - LIB-ARRANGERS
   - LIB-IMAGES
@@ -58,11 +59,11 @@ Undo and redo for the graphics editor (UI-GRAPHICS-EDITOR). Arranger-level actio
 - **UI-EDIT-HISTORY-001** — When the user presses Ctrl+Z or chooses Edit → Undo, the editor shall undo the most recent action; Ctrl+Y or Edit → Redo shall redo the most recently undone one.
   - Tests: untested
 - **UI-EDIT-HISTORY-002** — Undo shall be enabled only while the undo list is non-empty and Redo only while the redo list is non-empty, and every add, undo, redo and clear shall re-notify both commands and the `CanUndo`/`CanRedo` properties.
-  - Tests: untested
+  - Tests: `GraphicsEditorHistoryWiringTests.HistoryChanges_NotifyCanUndoCanRedoAndCommands`
 - **UI-EDIT-HISTORY-003** — When an action is recorded, the editor shall clear the redo list.
   - Tests: `GraphicsEditHistoryTests.Add_ClearsRedo`
 - **UI-EDIT-HISTORY-004** — After an undo, the editor shall be modified exactly when the undo list is non-empty; after a redo, it shall be modified.
-  - Tests: untested
+  - Tests: `GraphicsEditorHistoryWiringTests.UndoRedo_ModifiedExactlyWhileUndoListNonEmpty`
 
 ### What is recorded
 
@@ -88,9 +89,9 @@ Undo and redo for the graphics editor (UI-GRAPHICS-EDITOR). Arranger-level actio
 - **UI-EDIT-HISTORY-013** — Restoring a snapshot shall never change a codec instance shared with another arranger; elements whose palette differs from the snapshot get a cloned codec.
   - Tests: `GraphicsEditHistoryTests.ApplyPalette_Undo_DoesNotModifySharedCodec`
 - **UI-EDIT-HISTORY-014** — When undo or redo replaces the working arranger, the editor shall rebuild the image and gridlines and clear the selection and floating paste.
-  - Tests: untested
+  - Tests: `GraphicsEditorHistoryWiringTests.Undo_ArrangerAction_RebuildsImageAndGridlinesAndClearsOverlay`
 - **UI-EDIT-HISTORY-015** — When the editor saves, discards, or reloads from source, it shall clear both lists and make the current arranger the state that undoing everything returns to.
-  - Tests: untested
+  - Tests: `GraphicsEditorHistoryWiringTests.SaveChanges_ClearsHistoryAndUndoReturnsToSavedState`, `GraphicsEditorHistoryWiringTests.DiscardChanges_ClearsHistoryAndRestoresSavedArranger`, `GraphicsEditorHistoryWiringTests.ReloadFromSource_ClearsHistoryAndUndoReturnsToReloadedState`
 
 ### Limits
 
@@ -133,4 +134,3 @@ Undo and redo for the graphics editor (UI-GRAPHICS-EDITOR). Arranger-level actio
 
 - Pixel undo re-decodes from the data source: if the source changes while the editor is modified (the reload skips modified editors), replay lands on the new data.
 - Each arranger action clones the whole arranger with no bound on list length.
-- No test covers the ViewModel wiring: modified state after undo/redo, command notification, and the clear on save/discard/reload.

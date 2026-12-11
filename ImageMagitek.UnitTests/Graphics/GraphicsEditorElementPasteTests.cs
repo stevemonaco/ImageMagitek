@@ -1,41 +1,23 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.Messaging;
-using ImageMagitek.Codec;
-using ImageMagitek.Colors;
-using ImageMagitek.PluginSamples;
-using ImageMagitek.Project;
-using ImageMagitek.Project.Serialization;
-using ImageMagitek.Services;
-using ImageMagitek.Services.Stores;
-using ImageMagitek.UnitTests.Fixtures;
 using ImageMagitek.UnitTests.TestFactories;
-using Microsoft.Extensions.Logging.Abstractions;
-using TileShop.Shared.Interactions;
 using TileShop.Shared.Messages;
 using TileShop.Shared.Models;
-using TileShop.Shared.Services;
 using TileShop.UI.Models;
 using TileShop.UI.ViewModels;
 using Xunit;
+using static ImageMagitek.UnitTests.TestFactories.GraphicsEditorTestFactory;
 
 namespace ImageMagitek.UnitTests.Graphics;
 
 public class GraphicsEditorElementPasteTests
 {
-    private static readonly Palette _palette = TestImageGenerator.CreateDistinctPalette(4);
-
-    private static ScatteredArranger Create(int elemsX, int elemsY) =>
-        ArrangerTestFactory.CreateArranger(PixelColorType.Indexed, elemsX, elemsY,
-            (_, _) => new IndexedCodecPluginAdapter(new Psx4BppCodec(), _palette, 8, 8));
-
     [Fact]
     public void ApplyPaste_AboveAndLeftOfArranger_CropsCopy()
     {
-        var editor = CreateEditor(Create(3, 2), sameProject: true);
-        var copy = Create(2, 2).CopyElements();
+        var editor = CreateEditor(sameProject: true);
+        var copy = CreateArranger(2, 2).CopyElements();
         var before = editor.WorkingArranger.EnumerateElements().ToArray();
 
         editor.ApplyPaste(CreatePaste(copy, -8, -8));
@@ -47,8 +29,8 @@ public class GraphicsEditorElementPasteTests
     [Fact]
     public void ApplyPaste_PastRightAndBottomOfArranger_CropsCopy()
     {
-        var editor = CreateEditor(Create(3, 2), sameProject: true);
-        var copy = Create(2, 2).CopyElements();
+        var editor = CreateEditor(sameProject: true);
+        var copy = CreateArranger(2, 2).CopyElements();
         var before = editor.WorkingArranger.EnumerateElements().ToArray();
 
         editor.ApplyPaste(CreatePaste(copy, 16, 8));
@@ -60,8 +42,8 @@ public class GraphicsEditorElementPasteTests
     [Fact]
     public void ApplyPaste_FromAnotherProject_IsRefused()
     {
-        var editor = CreateEditor(Create(3, 2), sameProject: false);
-        var copy = Create(2, 2).CopyElements();
+        var editor = CreateEditor(sameProject: false);
+        var copy = CreateArranger(2, 2).CopyElements();
         var before = editor.WorkingArranger.EnumerateElements().ToArray();
         var statuses = new List<string>();
         var recipient = new object();
@@ -80,6 +62,13 @@ public class GraphicsEditorElementPasteTests
         Assert.False(editor.IsModified);
         Assert.Empty(editor.UndoHistory);
         Assert.Contains("Copying arranger elements across projects is not permitted", statuses);
+    }
+
+    private static GraphicsEditorViewModel CreateEditor(bool sameProject)
+    {
+        var projects = CreateProjectService();
+        projects.SameProject = sameProject;
+        return GraphicsEditorTestFactory.CreateEditor(CreateArranger(3, 2), projectService: projects);
     }
 
     private static ArrangerPaste CreatePaste(ElementCopy copy, int x, int y)
@@ -102,28 +91,5 @@ public class GraphicsEditorElementPasteTests
                 Assert.Equal(expected?.SourceAddress, actual?.SourceAddress);
             }
         }
-    }
-
-    private static GraphicsEditorViewModel CreateEditor(ScatteredArranger arranger, bool sameProject)
-    {
-        var colorFactory = new ColorFactory();
-        var preferences = new UserPreferencesStore(TestPaths.CreateTempPath(".json"), NullLogger<UserPreferencesStore>.Instance);
-
-        return new GraphicsEditorViewModel(arranger, new SilentInteractionService(), CodecFixture.Shared.CodecService, colorFactory,
-            new PaletteStore(_palette, [_palette]), new ElementStore(),
-            new FixedProjectService(ProjectFixtures.CreateSerializerFactory(colorFactory), sameProject), preferences,
-            NullLogger<GraphicsEditorViewModel>.Instance);
-    }
-
-    private sealed class FixedProjectService(IProjectSerializerFactory serializerFactory, bool sameProject) : ProjectService(serializerFactory)
-    {
-        public override bool AreResourcesInSameProject(IProjectResource a, IProjectResource b) => sameProject;
-    }
-
-    private sealed class SilentInteractionService : IInteractionService
-    {
-        public Task AlertAsync(string heading, string message) => Task.CompletedTask;
-        public Task<PromptResult> PromptAsync(PromptChoice choices, string heading, string message) => throw new NotSupportedException();
-        public Task<TResult?> RequestAsync<TResult>(IRequestMediator<TResult> mediator) => throw new NotSupportedException();
     }
 }

@@ -60,6 +60,9 @@ tests:
   - ToolInputRouterTests
   - GraphicsEditorPaletteTests
   - ArrangerSkiaBitmapTests
+  - GraphicsEditorModeTests
+  - GraphicsEditorGatingTests
+  - GraphicsEditorHistoryWiringTests
 depends:
   - LIB-ARRANGERS
   - LIB-IMAGES
@@ -87,15 +90,15 @@ The graphics editor is the document tab that shows one arranger (LIB-ARRANGERS) 
 - **UI-GRAPHICS-EDITOR-001** — When an editor opens on a sequential arranger, it shall start in View mode and offer View and (if drawable) Draw; when it opens on a scattered arranger, it shall start in Arrange mode and offer Arrange and (if drawable) Draw.
   - Tests: manual — open a data file node and a scattered arranger node; check the toolbar mode buttons.
 - **UI-GRAPHICS-EDITOR-002** — While the arranger is read-only (LIB-ARRANGERS-009), the editor shall hide the Draw mode button and refuse to switch to Draw.
-  - Tests: manual — set the read-only attribute on a data file, open an arranger on it in DevTools, and check that no Draw RadioButton is visible.
+  - Tests: `GraphicsEditorGatingTests.ReadOnlyArranger_CannotDrawAndRefusesDrawMode`; manual — set the read-only attribute on a data file, open an arranger on it in DevTools, and check that no Draw RadioButton is visible.
 - **UI-GRAPHICS-EDITOR-047** — While the arranger is read-only, the editor toolbar shall show "Read only: <reason>" (LIB-ARRANGERS-049).
-  - Tests: manual — DevTools: `ReadOnlyText` reads "Read only: reads data file '…', which is read-only" on an arranger over a read-only data file.
+  - Tests: `GraphicsEditorGatingTests.ReadOnlyArranger_CannotDrawAndRefusesDrawMode` (the reason); manual — DevTools: `ReadOnlyText` reads "Read only: reads data file '…', which is read-only" on an arranger over a read-only data file.
 - **UI-GRAPHICS-EDITOR-003** — When the user picks another mode while the editor has unsaved changes, the editor shall prompt "Save Changes" (Yes/No/Cancel); Yes saves, No discards, Cancel keeps the current mode, and the mode changes only when the editor is no longer modified afterwards.
-  - Tests: manual — draw a pixel, click Arrange/View, try each answer.
+  - Tests: `GraphicsEditorModeTests.ChangeEditMode_Unmodified_SwitchesWithoutPrompt`, `GraphicsEditorModeTests.ChangeEditMode_ModifiedYes_SavesThenSwitches`, `GraphicsEditorModeTests.ChangeEditMode_ModifiedNo_DiscardsThenSwitches`, `GraphicsEditorModeTests.ChangeEditMode_ModifiedCancel_KeepsModeAndChanges`, `GraphicsEditorModeTests.ChangeEditMode_YesButSaveFails_KeepsModeAndStaysModified`
 - **UI-GRAPHICS-EDITOR-004** — When the mode changes, the editor shall deactivate the outgoing tool (recording any history it returns), drop any temporary modifier tool, and clear the selection and floating paste.
   - Tests: untested
 - **UI-GRAPHICS-EDITOR-005** — When the editor enters Draw mode with a selection, it shall turn that selection into an active draw clip; entering any mode without a selection, or leaving Draw mode, shall remove the draw clip.
-  - Tests: untested
+  - Tests: `GraphicsEditorModeTests.ChangeEditMode_DrawWithSelection_ClipsUntilLeavingDraw`
 
 ### Canvas
 
@@ -181,20 +184,20 @@ The graphics editor is the document tab that shows one arranger (LIB-ARRANGERS) 
 - **UI-GRAPHICS-EDITOR-033** — If saving a scattered arranger finds elements that share source data but hold different pixels, then the editor shall ask "Save Conflicts" (OK/Cancel) naming the count, and save only on OK.
   - Tests: manual — duplicate an element, edit one copy, Ctrl+S. Conflict analysis: `SaveConflictTests.AnalyzeSaveConflicts_UnchangedDuplicateOfModifiedTile_IsConflict`
 - **UI-GRAPHICS-EDITOR-034** — While the arranger is read-only, saving shall skip the pixel write and still save element rearrangements.
-  - Tests: untested
+  - Tests: `GraphicsEditorGatingTests.SaveChanges_ReadOnly_SkipsPixelWriteAndSavesArrangement`
 - **UI-GRAPHICS-EDITOR-035** — If the resource save fails, then the editor shall show "Project Error" with the reason and stay modified; if saving throws, it shall show "Save Error" with the exception message, without a stack trace, and log the exception.
   - Tests: untested
 - **UI-GRAPHICS-EDITOR-036** — When the editor's resource is not in an open project (a sequential editor, or a standalone file), saving shall write the pixels and clear the modified state without a project save.
   - Tests: manual — save a sequential editor from a standalone file and from a project data file, in Draw mode.
 - **UI-GRAPHICS-EDITOR-037** — When changes are discarded, a scattered editor shall return to the arranger as last saved and a sequential editor shall re-read its pixels, clearing history and the modified state.
-  - Tests: untested
+  - Tests: `GraphicsEditorHistoryWiringTests.DiscardChanges_ClearsHistoryAndRestoresSavedArranger`, `GraphicsEditorModeTests.ChangeEditMode_ModifiedNo_DiscardsThenSwitches` (scattered); sequential re-read untested
 - **UI-GRAPHICS-EDITOR-038** — When another editor or an import writes data this editor reads, and this editor is unmodified, it shall re-read its pixels and clear its history (routing in UI-EDITORS).
   - Tests: manual — open two editors on one file, save in one, check the other.
 
 ### Gating
 
 - **UI-GRAPHICS-EDITOR-039** — While the editor's file is a standalone file (not in a project), "Add as New Scattered Arranger..." shall be disabled with the tooltip "Requires a project. Right-click the file in the project tree and choose Create Project from File...".
-  - Tests: manual — open a ROM with Open File..., select elements, right-click the canvas.
+  - Tests: `GraphicsEditorGatingTests.StandaloneFile_DisablesAddAsScatteredArrangerWithHint`, `GraphicsEditorGatingTests.NotStandaloneFile_AllowsAddAsScatteredArrangerWithoutHint`; manual — open a ROM with Open File..., select elements, right-click the canvas.
 - **UI-GRAPHICS-EDITOR-040** — While the editor's file is a standalone file, the palette association list shall offer only global palettes.
   - Tests: untested
 - **UI-GRAPHICS-EDITOR-041** — When the user associates a palette that reads from a missing data file, the editor shall alert "Associate Palette" with a hint to Relink... and not add it.
@@ -238,7 +241,7 @@ The graphics editor is the document tab that shows one arranger (LIB-ARRANGERS) 
 - **Project-only actions are disabled, not hidden, for standalone files.** "Add as New Scattered Arranger..." stays visible with a tooltip suggesting Create Project from File...; palette association lists only global palettes instead of being disabled. Reason: discoverability of the conversion path.
 - **Navigation is View-only.** The move commands, file offset changes and Jump to Offset run only for a sequential arranger in View mode, re-evaluated on every mode change like Expand/Shrink. Reason: leaving Draw mode already prompts Save/Discard, so View mode never holds pending edits and moving cannot lose them. Rejected: prompting on each navigation key (keys repeat while browsing), and allowing navigation in Draw mode while unmodified (the first Pencil stroke would then pin the offset with no visible reason).
 - **A palette switch in a sequential editor is a view setting, not an edit.** A sequential arranger has one palette for every element (LIB-ARRANGERS), and the data file holds indices, so recoloring changes nothing that Save writes. The editor redraws at `InvalidationLevel.Display`, which recolors from the stored indices without re-reading the file, so pending Draw edits survive. Reason: browsing means switching often, and history steps or a modified marker would make the editor prompt to save after every look. Rejected: recording it as history (prompts on close for an unchanged file); allowing it only in View mode (Draw mode would show colors the user can't change); redrawing at `PixelData` (re-reads the file and drops pending Draw edits).
-- **Global palettes in settings order.** In a sequential editor the globals follow `appsettings.json`, which is curated: the default first, then the alternates. Alphabetical sorting would put `Classic` first, and the default should be first in the list. The list and selection logic lives in `EditorPaletteList`, a plain class, because the ViewModel cannot be built in tests (ARCHITECTURE §5). Scattered editors keep their list (UI-ARRANGING). Rejected: alphabetical (the previous behavior).
+- **Global palettes in settings order.** In a sequential editor the globals follow `appsettings.json`, which is curated: the default first, then the alternates. Alphabetical sorting would put `Classic` first, and the default should be first in the list. The list and selection logic lives in `EditorPaletteList`, a plain class, so it is tested without building the ViewModel (ARCHITECTURE §5). Scattered editors keep their list (UI-ARRANGING). Rejected: alphabetical (the previous behavior).
 - **No Associate Palette in sequential editors.** A sequential arranger uses one palette for every element, chosen from the combo, so associating a project palette per element has no meaning there. Rejected: listing associated project palettes before the globals (a sequential editor is all or nothing, and the button was only reachable from Arrange mode anyway).
 - **A sequential palette switch gives the arranger a new codec instead of mutating the shared one.** Reason: elements copied out of a sequential editor (Add as New Scattered Arranger, Copy/Paste) keep the editor's codec instance, so changing its palette in place would recolor those arrangers. Rejected: cloning codecs in `ElementCopier`, which touches every copy path for a problem only this switch creates.
 - **A measured target, checked by hand.** On the TIM test arranger at fit zoom in a Release build, a Pencil stroke repaints at display rate: frame time at most 16 ms with `ShowFrameTimings`, which draws in screen space at the canvas's top-left. Rejected: a BenchmarkDotNet gate on the render path (it needs a UI thread and compositor to be meaningful).
@@ -257,4 +260,3 @@ The graphics editor is the document tab that shows one arranger (LIB-ARRANGERS) 
 
 - Ctrl+wheel zoom keeps the pan offset rather than zooming around the pointer.
 - Selections have no animated (marching-ants) border (backlog).
-- No UI test covers any requirement here; candidates are mode switching with a fake `IInteractionService` and the gating properties.

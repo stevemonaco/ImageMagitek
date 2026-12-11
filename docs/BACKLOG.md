@@ -6,7 +6,7 @@ When an item is closed, its line is deleted.
 
 **1.0** marks items that block the 1.0 release ([ARCHITECTURE.md](ARCHITECTURE.md) §1): they lose work, corrupt data, freeze the project format, or leave a visible control that does nothing. Out of scope for 1.0: direct-color XML codecs, compression ([proposal](changes/compression-support.md)), container scanners ([proposal](changes/container-scanners.md)), new platforms and color models, new drawing or selection tools, layers, tilemaps, scripting, and opening files from the command line or by drag and drop. Candidates for 1.1, roughly in order: sequential arrangers as project resources, export from sequential views and selections, CLI `--json` output and key globs, OS clipboard, tool hotkeys; then compression and direct-color XML codecs.
 
-Every **1.0** item belongs to a change proposal, linked at the end of its line: [docs-1-0](changes/docs-1-0.md) and [release-1-0](changes/release-1-0.md). A **1.0** line with no link has no proposal yet.
+Every **1.0** item belongs to a change proposal, linked at the end of its line: [release-1-0](changes/release-1-0.md). A **1.0** line with no link has no proposal yet.
 
 Found by reading the code, not reproduced, unless a test is named.
 
@@ -94,8 +94,6 @@ Found by reading the code, not reproduced, unless a test is named.
 - [UI-SHELL] `HotkeyService` scope, suspension, text-box plain-key deferral and first-match-wins; `StatusViewModel` Short/Indefinite/Reset; recent list rules (top insert, max 8, standalone skipped, missing filtered at start); `UserPreferencesStore` load fallback and atomic save. Several need logic extracted from the ViewModel first.
 - [UI-EDITORS] `OpenEditor` dispatch, the codec-by-extension fallback chain, the missing-source gate, `ResourceChanged` coalescing, `ConfirmRemovalAsync` prompt selection (needs a slimmer constructor or an extracted helper).
 - [UI-PROJECT-TREE] Root open/close/convert keep `Projects` in sync; Move picker filtering and `CanDropNode`.
-- **1.0** [UI-GRAPHICS-EDITOR] Mode-switch save prompt (Yes/No/Cancel) and the read-only/standalone gating properties, with a fake `IInteractionService`.
-- **1.0** [UI-EDIT-HISTORY] VM wiring: `IsModified` after undo/redo, CanUndo/CanRedo notifications, history cleared on save, discard and `ReloadFromSource`.
 - [UI-DRAWING] `CanRemapColors` (single palette, read-only, empty region); clip enforcement in Pencil and flood fill at VM level.
 - [UI-IMAGE-IO] `ImportImageViewModel` enablement and blocking reason (needs `PngFileAdapter` injected first).
 - [UI-PALETTE-EDITOR] Invalid source rows block Save and mark the editor modified; an out-of-range file source is not applied; paste parsing (internal exact copy, OS hex tokens, error); read-only gating; `CommittedModel` set and cleared with history; a new edit clears redo and a throwing edit rolls back with no step; `ChangeColorModelViewModel` preview errors for table models.
@@ -109,9 +107,8 @@ Found by reading the code, not reproduced, unless a test is named.
 
 ## Release engineering and documentation
 
-- **1.0** [CLI-PUBLISH] Manual checks of CLI-PUBLISH-003/004/006/015/016 are pending: two consecutive `publish.ps1` runs, a run with a failing test (non-zero exit, no zip), a `-ReadyToRun` run, a pushed branch going green and red in CI, and a release-workflow dry run producing a draft with six zips.
-- **1.0** Release notes for 1.0 calling out the codec behavior changes existing projects will notice (recorded in LIB-CODECS Decisions, "Codec rework behavior changes"). ([proposal](changes/docs-1-0.md))
-- Codec XML authoring guide and plugin authoring guide (after 1.0, per [docs-1-0](changes/docs-1-0.md)); decide whether to ship the plugin contract tests as a package for plugin authors or document copying them from the test project.
+- **1.0** [CLI-PUBLISH] Manual check of CLI-PUBLISH-016 is pending: the release workflow producing a draft with six zips (checked by the 1.0.0 release run).
+- Codec XML authoring guide and plugin authoring guide (deferred past 1.0); decide whether to ship the plugin contract tests as a package for plugin authors or document copying them from the test project.
 - [LIB-PLUGINS] After 1.0 ships, set `PackageValidationBaselineVersion` to 1.0.0 on `ImageMagitek.Plugins.Contracts` so CI rejects breaking contract changes in 1.x.
 - [ARCHITECTURE] The spec format (front matter, ids, cited tests and paths exist, type ownership) is not enforced; done when a test in `ImageMagitek.UnitTests` checks it, as Monaco.Presto's `SpecTests` does.
 
