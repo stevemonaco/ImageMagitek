@@ -108,7 +108,6 @@ Found by reading the code, not reproduced, unless a test is named.
 
 ## Release engineering and documentation
 
-- **1.0** [CLI-PUBLISH] Manual check of CLI-PUBLISH-016 is pending: the release workflow producing a draft with six zips (checked by the 1.0.0 release run).
 - Codec XML authoring guide and plugin authoring guide (deferred past 1.0); decide whether to ship the plugin contract tests as a package for plugin authors or document copying them from the test project.
 - [LIB-PLUGINS] After 1.0 ships, set `PackageValidationBaselineVersion` to 1.0.0 on `ImageMagitek.Plugins.Contracts` so CI rejects breaking contract changes in 1.x.
 - [ARCHITECTURE] The spec format (front matter, ids, cited tests and paths exist, type ownership) is not enforced; done when a test in `ImageMagitek.UnitTests` checks it, as Monaco.Presto's `SpecTests` does.

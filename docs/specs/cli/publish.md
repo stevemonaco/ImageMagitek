@@ -62,7 +62,7 @@ depends:
 - **CLI-PUBLISH-015** — When a commit is pushed or a pull request is opened or updated, CI shall build the solution and run the unit tests in Release on Windows, and fail when either fails.
   - Tests: manual — a pushed branch goes green on GitHub (passed for 1.0.0); the red case was waived for 1.0.0, since `publish.ps1` was shown to stop on a failing test (CLI-PUBLISH-003).
 - **CLI-PUBLISH-016** — When the release workflow is run, CI shall run `publish.ps1 -ReadyToRun` for win-x64, linux-x64 and osx-arm64 on runners of those operating systems, and create a draft GitHub release `v<Version>` targeting the run's commit with the zips attached and `docs/release-notes/<Version>.md` as its body. It shall fail, creating no release, when that file is missing, a release `v<Version>` already exists, or any publish fails.
-  - Tests: manual — run the workflow on a branch with a placeholder `docs/release-notes/<Version>.md`; it produces a draft with six zips. Delete the draft and the placeholder afterwards.
+  - Tests: manual (passed for 1.0.0) — run the workflow; it produces a draft `v<Version>` with six zips and the release notes as its body.
 
 ## Invariants
 
