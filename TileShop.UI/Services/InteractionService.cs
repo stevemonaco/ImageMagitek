@@ -55,8 +55,9 @@ internal class InteractionService : IInteractionService
     private DialogHost GetDialogHost(string hostId = "RootDialogHost")
     {
         DialogHost? host = null;
-        var lifetime = (IClassicDesktopStyleApplicationLifetime)Application.Current!.ApplicationLifetime!;
-        
+        if (Application.Current?.ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime lifetime)
+            throw new InvalidOperationException("Dialogs require a classic desktop application lifetime");
+
         foreach (var window in lifetime.Windows)
         {
             host = window.GetLogicalDescendants().OfType<DialogHost>().FirstOrDefault(x => x.Name == hostId);

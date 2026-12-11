@@ -70,7 +70,7 @@ The welcome screen fills the document area while no editor is open. It shows one
 - **UI-WELCOME-031** — Each demo file shall be 12,320 bytes: 384 SNES 4bpp tiles in row-major order for a 256×96 image, then 16 Bgr15 little-endian colors.
   - Tests: `DemoArtTests.ShippedFile_Is12320Bytes`, `DemoArtTests.Palette_IsLast32Bytes_Bgr15_ZeroTransparent`
 - **UI-WELCOME-032** — The TileShop build output and published zips shall contain every `_demo/*.bin` file.
-  - Tests: manual — check `bin/Debug/net10.0/_demo` after a build and list the published zip (CLI-PUBLISH-017).
+  - Tests: manual — check `bin/Debug/net11.0/_demo` after a build and list the published zip (CLI-PUBLISH-017).
 - **UI-WELCOME-033** — The first scene in rotation shall be the shopfront street, built on the app icon's shop (UI-SHELL), so a fresh install opens on it. The other scenes need not share the icon's theme.
   - Tests: manual — remove `WelcomeRotation` from `preferences.json` and launch: the shop street shows.
 

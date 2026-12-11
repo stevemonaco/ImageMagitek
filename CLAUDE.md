@@ -14,7 +14,7 @@ The architecture, goals and project-wide decisions live in [docs/ARCHITECTURE.md
 
 ## Tech Stack
 
-- **Language**: C# with .NET 10 (SDK 10.0)
+- **Language**: C# with .NET 11 (SDK 11.0)
 - **UI Framework**: Avalonia with Semi theme
 - **MVVM**: CommunityToolkit.Mvvm
 - **Dependency Injection**: Microsoft.Extensions.DependencyInjection
@@ -72,7 +72,7 @@ Claude may stop, rebuild, and relaunch the app itself to verify UI changes. Use 
 
 1. Stop the running instance: `Stop-Process -Name TileShop.UI -Force`. This is safe even when the user launched it from Rider/VS; the IDE sees the process exit and ends its debug session. While the app runs, builds fail at the copy step (`MSB3021`/`MSB3027`), so always stop first.
 2. Build: `dotnet build TileShop.UI\TileShop.UI.csproj -c Debug -v q -nologo`.
-3. Launch detached and keep the PID: `$p = Start-Process TileShop.UI\bin\Debug\net10.0\TileShop.UI.exe -WorkingDirectory TileShop.UI\bin\Debug\net10.0 -PassThru`. Wait ~6 s before attaching.
+3. Launch detached and keep the PID: `$p = Start-Process TileShop.UI\bin\Debug\net11.0\TileShop.UI.exe -WorkingDirectory TileShop.UI\bin\Debug\net11.0 -PassThru`. Wait ~6 s before attaching.
 4. Attach the Avalonia DevTools MCP: `attach-to-app` with `id` = the PID. Use `search` (with `searchTemplates: true` for anything inside a template, including the docked editor), `tree`, `props`, and `screenshot` to inspect.
 
 Driving the app through DevTools:
