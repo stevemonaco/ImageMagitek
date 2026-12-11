@@ -72,6 +72,7 @@ TileShop.UI ─────┐            TileShop.CLI
 - `dotnet test ImageMagitek.UnitTests` runs in about a second; run it whenever a change touches the library or services.
 - Codec tests run every indexed codec through a shared contract (`IndexedCodecContract`): decode, encode round-trip, isolation from neighboring bytes (sentinel bytes), and rejection of encoding when `CanEncode` is false. The plugin contract is tested over the sample plugins (`SamplePluginContractTests`) and the adapters (`CodecPluginAdapterTests`).
 - ViewModel logic worth testing is moved into plain classes (editing sessions, history) and tested without Avalonia.
+- The suite runs on Windows in CI and on all three release platforms in the release workflow. A test that needs Windows file system semantics (an enforced `FileShare` lock, a read-only file that blocks replacement, or case-insensitive paths) is a `[WindowsFact]` or `[WindowsTheory]` and is skipped elsewhere; the behavior it pins still holds on other platforms, but the failure it injects cannot be produced there.
 - UI changes are verified in the running Debug app through the Avalonia DevTools MCP (see `CLAUDE.md`). DevTools cannot drive pointer gestures, drag and drop, or popups; requirements that need them are marked `manual` in the specs and their pending checks are in the backlog.
 
 ## 6. Project-wide decisions

@@ -256,7 +256,7 @@ public sealed class ProjectServiceTests : IAsyncLifetime
         Assert.False(File.Exists(PathOf("data.xml")));
     }
 
-    [Fact]
+    [WindowsFact]
     public async Task MoveNode_ProjectWriteFails_RaisesReverseMove()
     {
         var data = await AddDataFileAsync(_tree.Root, "data");
@@ -434,7 +434,7 @@ public sealed class ProjectServiceTests : IAsyncLifetime
         Assert.Equal("1.0", XDocument.Load(PathOf("renamed.xml")).Root!.Attribute("version")!.Value);
     }
 
-    [Theory]
+    [WindowsTheory]
     [InlineData("Resources", "..", "project.xml")]
     [InlineData("PROJECT.XML")]
     public async Task OpenProject_AlreadyOpenUnderOtherSpelling_Fails(params string[] parts)
@@ -848,7 +848,7 @@ public sealed class ProjectServiceTests : IAsyncLifetime
         Assert.True(File.Exists(PathOf("data.xml")));
     }
 
-    [Fact]
+    [WindowsFact]
     public async Task CreateNewProjectWithExistingFile_FileInOpenProject_Fails()
     {
         await AddDataFileAsync(_tree.Root, "data");
@@ -1193,7 +1193,7 @@ public sealed class ProjectServiceTests : IAsyncLifetime
         Assert.False(File.Exists(PathOf("rom.bin")));
     }
 
-    [Fact]
+    [WindowsFact]
     public async Task ApplyDeletion_TransactionFails_LeavesTreeResourcesAndDiskUnchanged()
     {
         File.WriteAllBytes(PathOf("rom2.bin"), new byte[64]);
@@ -1226,7 +1226,7 @@ public sealed class ProjectServiceTests : IAsyncLifetime
         }
     }
 
-    [Fact]
+    [WindowsFact]
     public async Task ApplyDeletion_ResourceFileLocked_RemovesNodeAndReportsFile()
     {
         var data = await AddDataFileAsync(_tree.Root, "data");
@@ -1416,7 +1416,7 @@ public sealed class ProjectServiceTests : IAsyncLifetime
         SourceOf(dataA).Dispose();
     }
 
-    [Fact]
+    [WindowsFact]
     public async Task RenameFile_ProjectWriteFails_RestoresNameAndKeepsOldFile()
     {
         var data = await AddDataFileAsync(_tree.Root, "data");

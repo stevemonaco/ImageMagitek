@@ -153,7 +153,7 @@ public class WriteAheadLogTransactionTests : IDisposable
         Assert.Equal("fresh data", await File.ReadAllTextAsync(newPath));
     }
 
-    [Fact]
+    [WindowsFact]
     public async Task ExecuteAsync_ReplaceFails_LeavesNoBackupFiles()
     {
         var newPath = CreateTestFilePath("new.txt");

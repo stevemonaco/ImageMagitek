@@ -8,6 +8,7 @@ permissions:
 jobs:
   publish:
     strategy:
+      fail-fast: false
       matrix:
         include:
           - os: windows-latest

@@ -30,6 +30,7 @@ Found by reading the code, not reproduced, unless a test is named.
 - [LIB-IMAGE-IO, LIB-ARRANGERS] Import reports pixels on elements past the end of their source as Changed, and save-conflict analysis reports such elements as Modified, though neither is ever written; done when they are excluded.
 - [UI-ARRANGING] Delete records history and marks the editor modified when every covered element is already empty; done when it is a no-op.
 - [UI-PALETTE-EDITOR] Change Color Model needs a data source even when every source is a project color; done when such a palette can change model.
+- [LIB-PROJECT-SERVICE] Path identity on macOS and Linux is untested: the already-open and already-in-project checks rely on Windows' case-insensitive paths in their tests (now `[WindowsFact]`), so on macOS's case-insensitive volumes a project or data file opened under another spelling may open twice; done when path comparison follows the volume's case sensitivity and a non-Windows test covers it.
 
 ## Undecided questions
 
