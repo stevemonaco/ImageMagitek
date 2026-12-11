@@ -49,8 +49,7 @@ depends:
   - Tests: untested
 - **CLI-PUBLISH-011** — A CLI publish shall be trimmed, keeping System.Text.Json, ImageMagitek, ImageMagitek.Plugins.Contracts, ImageMagitek.Services and TileShopCLI whole.
   - Tests: manual — publish single-file for `win-x64`, run `--help`, `export --help` and `--version` (exit 0), and export an arranger that uses a sample plugin codec placed under `_plugins`
-- **CLI-PUBLISH-012** (inherited) — Built without a runtime identifier, the CLI shall target `win-x64`.
-  - Tests: untested
+- ~~**CLI-PUBLISH-012**~~ — Removed: the CLI no longer defaults to `win-x64`; a build without a runtime identifier is portable (decision "No default runtime identifier").
 - ~~**CLI-PUBLISH-013**~~ — Removed: the Visual Studio publish profiles are deleted; `publish.ps1` is the only way to package.
 
 ### Versioning
@@ -93,6 +92,7 @@ No runtime state; build scripts and workflows.
 - **`publish.ps1` fails fast.** `#Requires -Version 7.3` with `$ErrorActionPreference = 'Stop'` and `$PSNativeCommandUseErrorActionPreference = $true`, so a failing `dotnet` call stops the script. The script already needs PowerShell 7 (multi-argument `Join-Path`). Rejected: checking `$LASTEXITCODE` after each call (easy to miss one).
 - **Release zips use ReadyToRun; local runs default to off.** The release workflow passes `-ReadyToRun`, a `[switch]` passed as `-p:PublishReadyToRun` to both `dotnet build` and `dotnet publish`: the publish runs `--no-restore`, so the Crossgen2 pack must be restored by the build or publish fails with NETSDK1094. Reason: precompiled code shortens startup, the first thing a user of a single-file app notices and what a toolchain calling the CLI repeatedly pays every time, at the cost of a larger download. Measured on win-x64 for 1.0.0 (warm runs): TileShop shows its window in about 350 ms instead of 1.3 s, and `TileShopCLI --version` returns in 45 ms instead of 155 ms; the TileShop zip grows from 46.6 to 69.2 MB and the CLI zip from 8.4 to 18.1 MB. Each platform builds on its own runner, so Crossgen2 never cross-compiles. Local runs stay off so a quick package skips the slower compile. Rejected: plain JIT builds (slower startup), and Native AOT (Avalonia and the reflection-based codec and plugin loading are not AOT-safe).
 - **Package debug symbols are not shipped.** A target in `Directory.Build.targets` removes `.pdb` files with a `NuGetPackageId` from the publish list. Reason: SkiaSharp's and HarfBuzz's native symbols were 25.7 MB of the 69 MB TileShop zip and useless to users; the solution's own symbols are kept so logged stack traces carry line numbers. Rejected: `DebugType=none` for Release (loses our line numbers too).
+- **No default runtime identifier.** The CLI project names no `RuntimeIdentifier`; `publish.ps1` always passes `--runtime`. Reason: the hardcoded `win-x64` default made the test project unable to load `TileShopCLI` on macOS arm64, failing the first 1.0.0 release run, and gave nothing to packaging. Rejected: a Windows-only default (keeps a platform special case for no gain).
 - **Delete the `.pubxml` profiles.** They targeted a framework the project no longer builds and duplicated `publish.ps1` with different settings (framework-dependent). Rejected: updating them (two packaging paths that can drift).
 - **The release workflow requires `docs/release-notes/<Version>.md`** and uses it verbatim as the release body. Rejected: a growing `CHANGELOG.md` (the body then needs extracting) and notes written only on GitHub (not reviewed with the code).
 
