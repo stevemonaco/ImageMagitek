@@ -2,9 +2,7 @@
 
 ### [**Download the latest release**](https://github.com/stevemonaco/ImageMagitek/releases) | [**CLI reference**](docs/cli.md) | [**Wiki**](https://github.com/stevemonaco/ImageMagitek/wiki)
 
-[![TileShop showcase: opening a Final Fantasy II project, browsing its graphics and editing pixels](docs/media/tileshop-showcase.png)](docs/media/tileshop-showcase.mp4)
-
-*Click the image to watch the showcase video.*
+https://github.com/user-attachments/assets/f9d6f1c5-5411-42bd-a130-852deadade88
 
 **TileShop** is a cross-platform editor for graphics embedded in retro game ROMs and other binaries. It is built for the tedious part of ROM hacking and translation: finding graphics that have no header or identifier, decoding them with the right codec and palette, arranging scattered tiles into readable images, and writing edits back into the file.
 
